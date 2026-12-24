@@ -239,7 +239,14 @@ function magnify(factor){zoom=Math.min(3,Math.max(.5,zoom*factor));draw()}
 function controls(){
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
  canvas.onpointerup=canvas.onpointercancel=()=>last=null;
- canvas.onpointermove=e=>{if(!last)return;yaw+=(e.clientX-last[0])*.008;elevation=Math.max(-1.5,Math.min(Math.PI/2,elevation+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY];draw()};
+ canvas.onpointermove=e=>{
+   if(!last)return;
+   // El frente del modelo sigue al puntero en ambos ejes.
+   yaw-=(e.clientX-last[0])*.008;
+   elevation=Math.max(-1.5,Math.min(Math.PI/2,elevation+(e.clientY-last[1])*.008));
+   last=[e.clientX,e.clientY];
+   draw();
+ };
  canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY/700))};
 }
 try{
