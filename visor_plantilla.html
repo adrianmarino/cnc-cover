@@ -1,34 +1,92 @@
-<!doctype html><html lang="es"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ultra · Espacio de trabajo</title>
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#122f3e">
+<title>Cerramiento CNC · Genmitsu 3030-PROVer Ultra</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#162f42;font:16px system-ui}
-main{display:grid;grid-template-columns:1fr 310px;min-height:100vh;align-items:center}
-aside{background:white;padding:2rem;align-self:stretch;box-shadow:0 0 30px #132f4012}
-canvas{display:block;width:100%;height:94vh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
-small{color:#006861;font-weight:700;letter-spacing:.06em}h1{font-size:1.6rem;line-height:1.15}
-label{display:block;margin:1rem 0;cursor:pointer}input{accent-color:#006861}
-button{background:#163649;color:white;border:0;border-radius:6px;padding:10px 12px;cursor:pointer}
-p{font-size:.9rem;line-height:1.55;color:#405365}b{color:#006849}
-@media(max-width:760px){main{display:flex;flex-direction:column}canvas{height:52vh}aside{padding:1rem 1.5rem}label{display:inline-block;margin:.5rem .8rem .5rem 0}}
+*{box-sizing:border-box}
+body{margin:0;color:#153343;background:#f2f6f7;font:15px/1.45 system-ui,sans-serif}
+header,.toolbar,.status,.layer,.tools,nav{display:flex;align-items:center}
+header{background:#122f3e;color:white;padding:0 4vw;height:68px;gap:16px}
+header svg{color:#61e1b3}
+header strong{font-size:18px;letter-spacing:-.4px}
+header span{border-left:1px solid #55707b;padding-left:16px;color:#cedeeb}
+nav{margin-left:auto;gap:22px}
+nav a{font-weight:600;font-size:14px;color:white;text-underline-offset:5px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100dvh - 68px)}
+section{position:relative;background:radial-gradient(#bed0d68a .8px,transparent 1px) 50% 50%/19px 19px}
+canvas{display:block;position:absolute;inset:62px 0 50px;width:100%;height:calc(100% - 112px);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.toolbar,.status{position:absolute;justify-content:space-between;gap:8px;left:22px;right:22px}
+.toolbar{top:16px}.status{bottom:16px;font-size:12px;color:#486473}
+#engine{background:#e0f3eb;color:#095844;border-radius:6px;padding:5px 9px;font-weight:650;cursor:help}
+#engine.software{background:#fcead6;color:#824014}
+button{font:600 13px system-ui;background:white;color:inherit;border:1px solid #c5d3d9;padding:9px 12px;border-radius:7px;cursor:pointer}
+button:hover{background:#e4f5ef;border-color:#478576}
+.tools{gap:5px}.tools button{min-width:36px}
+aside{background:white;border-left:1px solid #d4dfe3;padding:26px}
+h1{font-size:23px;line-height:1.2;letter-spacing:-.6px;margin:5px 0 18px}
+small,h2{text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:1.2px;color:#486473}
+h2{margin:22px 0 6px}
+.measure{padding:14px;background:#e9f8f1;color:#08563e;border-radius:8px}
+.measure strong{font-size:20px;display:block}
+.layer{min-height:40px;border-bottom:1px solid #edf1f3;cursor:pointer;gap:9px;font-size:14px}
+input{appearance:none;margin:0 0 0 auto;width:34px;height:20px;background:#c1cfd5;border-radius:20px;padding:3px;cursor:pointer;flex-shrink:0}
+input:checked{background:#087861}
+input::before{content:'';display:block;width:14px;height:14px;background:white;border-radius:50%}
+input:checked::before{transform:translateX(14px)}
+.swatch{width:10px;height:10px;border-radius:3px}
+p{color:#496473;font-size:13px;margin:16px 0 0}
+@media(max-width:800px){
+ header{height:54px;gap:8px}header span,.hint{display:none}nav{gap:10px}nav a{font-size:12px}
+ main{display:block}section{height:60dvh;min-height:360px}aside{padding:20px;border-top:1px solid #ccdbe1}
+ .toolbar,.status{left:12px;right:12px}.toolbar{top:10px}.status{bottom:10px}
+ canvas{inset:52px 0 42px;height:calc(100% - 94px)}button{font-size:12px;padding:9px}
+ h1{font-size:21px}.layer{min-height:44px}
+}
 </style>
-<main><canvas id="vista" aria-label="Modelo orientable del cerramiento y la máquina"></canvas>
-<aside><small>GENMITSU 3030-PROVer ULTRA · R04</small>
-<h1>Espacio de trabajo</h1>
-<b>313,5 × 307 × 78,5 mm</b>
-<p>El volumen verde indica el recorrido nominal XYZ sobre la mesa centrada. La herramienta, las fijaciones y la pieza pueden reducir el espacio útil.</p>
-<label><input id="openLid" type="checkbox" checked> Tapa abierta a 110°</label>
-<label><input id="cut" type="checkbox" checked> Ocultar techo y lado derecho</label>
-<label><input id="hardware" type="checkbox" checked> Herrajes y junta</label>
-<label><input id="solo" type="checkbox"> Aislar máquina y recorridos</label>
-<label><input id="work" type="checkbox" checked> Zona máxima XYZ</label>
-<label><input id="baseOnly" type="checkbox"> Ocultar bastidor y husillo</label>
-<label><input id="swept" type="checkbox"> Barrido estimado de mesa</label>
-<button id="plan">Desde arriba</button> <button id="reset">Restablecer</button>
-<p>Arrastrá para girar. Usá la rueda para acercar. En planta, pulsá «Restablecer» para recuperar el conjunto.</p>
-<p>Máquina simplificada. Mesa a 100 mm de altura y barrido de 625 mm supuestos. Los herrajes representan el espacio previsto.</p></aside></main>
+<header>
+<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M2 9 16 2l14 7v15l-14 6-14-6zm0 0 14 7 14-7M16 16v14M9 6l14 7"/></svg>
+<strong>CNC Cover</strong><span>Genmitsu 3030-PROVer Ultra</span>
+<nav><a href="https://github.com/adrianmarino/cnc-cover/raw/refs/heads/main/planos_cerramiento_A3.pdf">Planos A3</a><a href="https://github.com/adrianmarino/cnc-cover">GitHub ↗</a></nav>
+</header>
+<main>
+<section aria-label="Modelo 3D">
+<canvas id="vista" aria-label="Cerramiento y máquina. Arrastrá para girar."></canvas>
+<div class="toolbar">
+<div class="tools"><button id="plan">Desde arriba</button><button id="reset">Restablecer</button></div>
+<div class="tools"><button id="minus" aria-label="Alejar">−</button><button id="plus" aria-label="Acercar">+</button></div>
+</div>
+<div class="status"><span id="engine" role="status">Iniciando visor…</span><span class="hint">Arrastrá para girar · Rueda para acercar</span></div>
+</section>
+<aside>
+<small>Revisión 04 · Modelo interactivo</small>
+<h1>Cerramiento CNC</h1>
+<div class="measure">Campo de trabajo XYZ<strong>313,5 × 307 × 78,5 mm</strong></div>
+<h2>Cerramiento</h2>
+<label class="layer">Tapa abierta a 110°<input id="openLid" type="checkbox" checked></label>
+<label class="layer">Ocultar techo y lado derecho<input id="cut" type="checkbox" checked></label>
+<label class="layer">Herrajes y junta<input id="hardware" type="checkbox" checked></label>
+<h2>Máquina</h2>
+<label class="layer">Aislar máquina y recorridos<input id="solo" type="checkbox"></label>
+<label class="layer">Ocultar bastidor y husillo<input id="baseOnly" type="checkbox"></label>
+<label class="layer"><i class="swatch" style="background:#16bc81"></i>Zona máxima XYZ<input id="work" type="checkbox" checked></label>
+<label class="layer"><i class="swatch" style="background:#eb9220"></i>Barrido estimado de mesa<input id="swept" type="checkbox"></label>
+<p>La zona verde indica el recorrido nominal. Las fijaciones, la herramienta y la pieza pueden reducirlo.</p>
+<p>Máquina simplificada. La altura de mesa de 100 mm y el barrido de 625 mm son estimaciones. Herrajes de referencia.</p>
+</aside></main>
 <script>
 const scenes=/*MALLAS*/;
+const opacityOf=name=>({Policarbonato:.24,ZonaMaxima:.75,BarridoMesa:.55})[name]||1;
+function visible(name,flags){
+   if(flags.baseOnly&&name==="BastidorCNC")return false;
+   if(flags.solo&&!["BastidorCNC","MesaCNC","ZonaMaxima","BarridoMesa"].includes(name))return false;
+   if(flags.cut&&['CostadoDerecho','Techo'].includes(name))return false;
+   if(!flags.hardware&&['Cierres','Ganchos','Compases','Bisagras','Manija','SoportesMoviles','Burlete'].includes(name))return false;
+   if(!flags.work&&name==='ZonaMaxima'||!flags.swept&&name==='BarridoMesa')return false;
+   return true;
+}
 function render(scene,N,M,yaw,angle,zoom,flags){
  const pixels=new Uint8ClampedArray(N*M*4),depth=new Float32Array(N*M).fill(-1e7);
  const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(angle),v=Math.sin(angle);
@@ -55,31 +113,145 @@ function render(scene,N,M,yaw,angle,zoom,flags){
    }
  }
  for(const [name,[color,vertices,faces]] of Object.entries(scene)){
-   if(flags.baseOnly&&name==="BastidorCNC")continue;
-   if(flags.solo&&!["BastidorCNC","MesaCNC","ZonaMaxima","BarridoMesa"].includes(name))continue;
-   if(flags.cut&&['CostadoDerecho','Techo'].includes(name))continue;
-   if(!flags.hardware&&['Cierres','Ganchos','Compases','Bisagras','Manija','SoportesMoviles','Burlete'].includes(name))continue;
-   if(!flags.work&&name==='ZonaMaxima'||!flags.swept&&name==='BarridoMesa')continue;
-   const pts=vertices.map(project),opacity=({Policarbonato:.24,ZonaMaxima:.75,BarridoMesa:.55})[name]||1;
+   if(!visible(name,flags))continue;
+   const pts=vertices.map(project),opacity=opacityOf(name);
    for(const [a,b,d] of faces)triangle(pts[a],pts[b],pts[d],color,opacity)
  }
  return pixels
 }
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+function webGLRenderer(canvas){
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'});
+ if(!gl)throw Error('WebGL 2 no disponible');
+ const program=gl.createProgram();
+ function shader(type,source){
+   const sh=gl.createShader(type);
+   gl.shaderSource(sh,source);
+   gl.compileShader(sh);
+   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+   gl.attachShader(program,sh);
+   gl.deleteShader(sh);
+ }
+ shader(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 position;
+ uniform vec4 rotation;
+ uniform vec3 scale;
+ out vec3 view;
+ void main(){
+   vec3 p=position-vec3(382.,382.,scale.z);
+   float q=p.y*rotation.x-p.x*rotation.y;
+   view=vec3(dot(p.xy,rotation.xy),p.z*rotation.z+q*rotation.w,p.z*rotation.w-q*rotation.z);
+   gl_Position=vec4(view.xy*scale.xy,-view.z/1800.,1.);
+ }`);
+ shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ uniform vec4 color;
+ in vec3 view;
+ out vec4 pixel;
+ void main(){
+   vec3 n=normalize(cross(dFdx(view),dFdy(view)));
+   float light=.60+.40*abs(dot(n,vec3(.32,-.64,.70)));
+   pixel=vec4(color.rgb*light,color.a);
+ }`);
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ const uniform=name=>gl.getUniformLocation(program,name);
+ const rotation=uniform('rotation'),scale=uniform('scale'),color=uniform('color');
+ // Cada estado de la tapa se carga una sola vez en los búferes de WebGL.
+ const models=scenes.map(scene=>Object.entries(scene).map(([name,[rgb,vertices,faces]])=>{
+   const vao=gl.createVertexArray();
+   gl.bindVertexArray(vao);
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices.flat()),gl.STATIC_DRAW);
+   gl.enableVertexAttribArray(0);
+   gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(faces.flat()),gl.STATIC_DRAW);
+   const alpha=opacityOf(name);
+   const center=vertices.reduce((p,v)=>p.map((x,i)=>x+v[i]/vertices.length),[0,0,0]);
+   return {name,vao,center,count:faces.length*3,alpha,rgba:[(rgb>>16)/255,((rgb>>8)&255)/255,(rgb&255)/255,alpha]};
+ }));
+ gl.enable(gl.DEPTH_TEST);
+ gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ const info=gl.getExtension('WEBGL_debug_renderer_info');
+ const device=gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
+ const software=/swiftshader|llvmpipe|softpipe|software|lavapipe|WARP\b/i.test(device);
+ statusText(software?'WebGL 2 · software':'WebGL 2',device,software);
+ return (N,M,flags)=>{
+   const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(elevation),v=Math.sin(elevation);
+   const k=zoom*Math.min(N/1300,M/(flags.openLid?1570:1190));
+   gl.viewport(0,0,N,M);
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.uniform4f(rotation,c,s,u,v);
+   gl.uniform3f(scale,2*k/N,2*k/M,flags.openLid?470:298);
+   const transparent=[];
+   function paint(item){
+     gl.bindVertexArray(item.vao);
+     gl.uniform4fv(color,item.rgba);
+     gl.drawElements(gl.TRIANGLES,item.count,gl.UNSIGNED_INT,0);
+   }
+   for(const item of models[+flags.openLid]){
+     if(!visible(item.name,flags))continue;
+     if(item.alpha===1)paint(item);
+     else transparent.push(item);
+   }
+   const depth=({center:[x,y,z]})=>z*v-(y*c-x*s)*u;
+   gl.enable(gl.BLEND);
+   gl.depthMask(false);
+   gl.enable(gl.CULL_FACE);
+   for(const item of transparent.sort((a,b)=>depth(a)-depth(b)))paint(item);
+   gl.disable(gl.CULL_FACE);
+   gl.depthMask(true);
+   gl.disable(gl.BLEND);
+ };
+}
+
+let canvas=document.querySelector('canvas'),paintFrame;
 let yaw=.57,elevation=.45,zoom=1.12,last,frame;
+function statusText(label,title,software){
+ const el=document.querySelector('#engine');
+ el.textContent=label;
+ el.title=title;
+ el.classList.toggle('software',software);
+}
+function useCPU(reason){
+ const replacement=canvas.cloneNode(false);
+ canvas.replaceWith(replacement);
+ canvas=replacement;
+ const ctx=canvas.getContext('2d');
+ statusText('CPU · Canvas 2D',reason,true);
+ paintFrame=(N,M,flags)=>{
+   const data=render(scenes[+flags.openLid],N,M,yaw,elevation,zoom,flags);
+   ctx.putImageData(new ImageData(data,N,M),0,0);
+ };
+}
 function draw(){
  cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
-  const ratio=Math.min(devicePixelRatio,1.6,1700/canvas.clientWidth);
-  canvas.width=canvas.clientWidth*ratio;canvas.height=canvas.clientHeight*ratio;
+  const ratio=Math.min(devicePixelRatio||1,2,2800/Math.max(canvas.clientWidth,canvas.clientHeight));
+  const width=Math.max(1,Math.round(canvas.clientWidth*ratio)),height=Math.max(1,Math.round(canvas.clientHeight*ratio));
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height;
   const flags=Object.fromEntries([...document.querySelectorAll('input')].map(i=>[i.id,i.checked]));
-  const data=render(scenes[+flags.openLid],canvas.width,canvas.height,yaw,elevation,zoom,flags);
-  ctx.putImageData(new ImageData(data,canvas.width,canvas.height),0,0)
- })
+  paintFrame(width,height,flags);
+ });
 }
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
-canvas.onpointerup=canvas.onpointercancel=()=>last=null;
-canvas.onpointermove=e=>{if(!last)return;yaw+=(e.clientX-last[0])*.008;elevation=Math.max(-1.5,Math.min(Math.PI/2,elevation+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY];draw()};
-canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.5,zoom*Math.exp(-e.deltaY/700)));draw()};
+function magnify(factor){zoom=Math.min(3,Math.max(.5,zoom*factor));draw()}
+function controls(){
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
+ canvas.onpointerup=canvas.onpointercancel=()=>last=null;
+ canvas.onpointermove=e=>{if(!last)return;yaw+=(e.clientX-last[0])*.008;elevation=Math.max(-1.5,Math.min(Math.PI/2,elevation+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY];draw()};
+ canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY/700))};
+}
+try{
+ paintFrame=webGLRenderer(canvas);
+ canvas.addEventListener('webglcontextlost',()=>{
+   useCPU('Se perdió el contexto WebGL. Recargá la página para volver a intentarlo.');
+   controls();draw();
+ });
+}catch(error){useCPU(error.message)}
+controls();
+document.querySelector('#minus').onclick=()=>magnify(1/1.2);
+document.querySelector('#plus').onclick=()=>magnify(1.2);
 document.querySelector('#plan').onclick=()=>{yaw=0;elevation=Math.PI/2;zoom=1.5;document.querySelector("#baseOnly").checked=true;document.querySelector("#solo").checked=true;document.querySelector('#cut').checked=true;document.querySelector('#openLid').checked=true;draw()};
 document.querySelector('#reset').onclick=()=>{yaw=.57;elevation=.45;zoom=1.12;document.querySelectorAll('input').forEach(i=>i.checked=i.defaultChecked);draw()};
 window.onresize=window.onchange=draw;draw();

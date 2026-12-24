@@ -2,7 +2,7 @@
 
 ## Revisión 04 · 24/12/2026
 
-Abrir [Genmitsu_3D.html](Genmitsu_3D.html) en un navegador. Incluye las mallas de FreeCAD y funciona sin conexión. Arrastrar para girar, usar la rueda para acercar y pulsar **Desde arriba** para ver la zona verde XYZ sin el pórtico. Activar el barrido naranja por separado.
+Abrir el [visor en GitHub Pages](https://adrianmarino.github.io/cnc-cover/) o descargar [Genmitsu_3D.html](Genmitsu_3D.html) y abrirlo en un navegador. Incluye las mallas de FreeCAD y funciona sin conexión. Arrastrar para girar, usar la rueda para acercar y pulsar **Desde arriba** para ver la zona verde XYZ sin el pórtico. Activar el barrido naranja por separado.
 
 En FreeCAD, abrir el archivo con la macro indicada abajo. En la hoja Parámetros, cambiar **B47** a **110** para abrir o a **0** para cerrar y recalcular. Los tirantes de los pestillos se omiten al abrir, simulando que ya se soltaron. El grupo Maquina contiene la mesa, el bastidor, el volumen XYZ verde y el barrido opcional. Seleccionar un objeto en el árbol y pulsar espacio para ocultarlo o mostrarlo. El grupo Equipamiento contiene los elementos fijos y los compases. Los ganchos y anclajes móviles acompañan a la tapa.
 
@@ -27,3 +27,15 @@ Pendientes: medir la envolvente real y el espacio con tapa cerrada y abierta, in
 ## Planos técnicos
 
 Ejecutar `python planos.py` con FreeCAD y ReportLab instalados. El script abre el FCStd guardado, recalcula los sólidos, comprueba solapes y genera seis hojas vectoriales A3 en `planos_cerramiento_A3.pdf`. Revisar las vistas, cotas y escalas tras cada modificación. Imprimir al 100 %. El PDF se traza con ReportLab desde la geometría y los parámetros de FreeCAD.
+
+## Motor gráfico y publicación
+
+El indicador inferior del visor muestra el motor de dibujo. Al pasar el puntero por encima se puede consultar el adaptador informado por el navegador.
+
+- **WebGL 2** utiliza la ruta gráfica del navegador. Si el navegador oculta el adaptador, este estado por sí solo no confirma el uso de una GPU física.
+- **WebGL 2 · software** indica que el navegador reportó un adaptador de software conocido, como SwiftShader o llvmpipe.
+- **CPU · Canvas 2D** aparece si falla la inicialización de WebGL 2 o se pierde el contexto. Para volver a intentar WebGL, recargar la página.
+
+Si el renderizado es lento, revisar la aceleración gráfica del navegador y el controlador. En Chromium se puede consultar `chrome://gpu` y en Firefox, la sección de gráficos de `about:support`.
+
+Para actualizar el visor, editar `visor_plantilla.html` o el modelo de FreeCAD, ejecutar `python visor.py` y comprobar con `cmp Genmitsu_3D.html docs/index.html` que ambas versiones coinciden. Subir ambos archivos generados junto con los fuentes. GitHub Pages publica la carpeta `docs/` de la rama `main`.

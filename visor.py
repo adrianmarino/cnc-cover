@@ -27,3 +27,7 @@ for angle in (0,110):
 import json
 out=(root/'visor_plantilla.html').read_text().replace('/*MALLAS*/',json.dumps(meshes,separators=(',',':')))
 (root/'Genmitsu_3D.html').write_text(out)
+# GitHub Pages publica solo el visor. El archivo de la raíz se puede abrir sin conexión.
+site=root/'docs'
+site.mkdir(exist_ok=True)
+(site/'index.html').write_text(out)

@@ -2,11 +2,13 @@
 
 Modelo paramétrico de FreeCAD con una tapa inclinada, visor de policarbonato y cierre perimetral. La **revisión 04** incluye un modelo simplificado de la CNC para estudiar el acceso y los espacios libres.
 
+**[Abrir el visor 3D en GitHub Pages](https://adrianmarino.github.io/cnc-cover/)** · [Descargar para uso sin conexión](https://github.com/adrianmarino/cnc-cover/raw/refs/heads/main/Genmitsu_3D.html)
+
 ![Cerramiento cerrado y abierto, y vista superior de los recorridos](vistas_R04.jpg)
 
 ## Explorar el diseño
 
-- **[Visor 3D](Genmitsu_3D.html)**. Descargá el HTML y abrilo en un navegador. Funciona sin conexión. Girá el conjunto con el mouse y usá **Desde arriba** para comparar el campo de trabajo verde con el barrido naranja de la mesa.
+- **[Visor 3D](https://adrianmarino.github.io/cnc-cover/)**. Usa WebGL 2 con aceleración gráfica cuando está disponible. El indicador inferior muestra el motor activo. Girá el conjunto con el mouse y usá **Desde arriba** para comparar el campo de trabajo verde con el barrido naranja de la mesa.
 - **[Planos técnicos en PDF](planos_cerramiento_A3.pdf)**. Seis láminas A3. Las hojas 1 a 3 contienen el despiece y las uniones. La 4 muestra el giro, la 5 los espacios libres y la 6 los compases, cierres y burlete. Imprimí al 100 %.
 - **[Modelo FreeCAD](cerramiento_genmitsu_3030.FCStd)**. Descargá el proyecto completo para poder regenerar las piezas. Seguí la [guía de uso y verificación](LEEME.md).
 - **[Revisión industrial](revision_industrial.md)**. Explica los criterios de diseño, las hipótesis y las pruebas pendientes.
