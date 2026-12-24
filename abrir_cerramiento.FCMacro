@@ -1,0 +1,18 @@
+# Ejecutar desde FreeCAD y elegir el archivo FCStd de esta carpeta.
+import os, sys
+import FreeCAD as App
+from PySide import QtGui
+ruta = QtGui.QFileDialog.getOpenFileName(None, 'Abrir cerramiento paramétrico', '', 'FreeCAD (*.FCStd)')[0]
+if ruta:
+    carpeta = os.path.dirname(ruta)
+    if carpeta not in sys.path:
+        sys.path.insert(0, carpeta)
+    import cerramiento_parametrico
+    doc = App.openDocument(ruta)
+    # FreeCAD 26 puede bloquear la restauración automática de módulos externos.
+    # Reconectar explícitamente los objetos después de cargar el archivo.
+    for obj in doc.Objects:
+        if obj.TypeId == "Part::FeaturePython" and "Tipo" in obj.PropertiesList:
+            obj.Proxy = cerramiento_parametrico.Pieza.__new__(cerramiento_parametrico.Pieza)
+            obj.touch()
+    doc.recompute()

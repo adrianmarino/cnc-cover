@@ -1,0 +1,104 @@
+import FreeCAD as App, FreeCADGui as Gui, Part, sys, os, math
+from FreeCAD import Vector
+root=os.path.dirname(os.path.abspath(__file__))
+if root not in sys.path: sys.path.insert(0,root)
+import cerramiento_parametrico as cp
+
+doc=App.newDocument('CerramientoGenmitsu')
+p=doc.addObject('Spreadsheet::Sheet','Parametros'); p.Label='Parámetros (revisión 04)'
+values=[('Width',764),('MachineWidth',555),('MachineDepth',533),('MachineHeight',421),('SweptDepth',625),('ClearanceFront',70),('ClearanceBack',69),('Depth',None),('Height',604),('FrontHeight',92.5),('BevelRun',272.8),('BoardThickness',18),('WindowWidth',400),('WindowHeight',300),('GlassThickness',5),('GlassOverlap',20),('HandleCenterS',55),('HandleWidthRef',120),('SideClearance',None),('TopClearanceNominal',None),('RoofInnerDepth',None),('Rise',None),('SlopeLength',None),('SlopeAngle',None),('ExteriorWidth',None),('ExteriorDepth',None),('ExteriorHeight',None),('Rebate',3),('LidGap',2),('EndGap',2.5),('WindowBottom',120),('PivotLift',6),
+('WorkX',313.5),('WorkY',307),('WorkZ',78.5),('TableZ',100),
+('StopWidth',24),('SealInset',7),('SealWidth',12),('SealClosed',4),
+('StaySide',54),('StayY',530),('StayZ',200),('StayS',420),('LatchSide',85)]
+expr={'Depth':'=SweptDepth + ClearanceFront + ClearanceBack','SideClearance':'=(Width - MachineWidth) / 2','TopClearanceNominal':'=Height - MachineHeight','RoofInnerDepth':'=Depth - BevelRun','Rise':'=Height - FrontHeight','SlopeLength':'=sqrt(BevelRun ^ 2 + Rise ^ 2)','SlopeAngle':'=atan(Rise / BevelRun)','ExteriorWidth':'=Width + 2 * BoardThickness','ExteriorDepth':'=Depth + 2 * BoardThickness','ExteriorHeight':'=Height + 2 * BoardThickness'}
+p.set('A1','PARÁMETRO'); p.set('B1','VALOR'); p.set('C1','Unidad: mm salvo ángulo')
+for i,(name,val) in enumerate(values,2):
+    p.set('A%d'%i,name); p.set('B%d'%i,expr[name] if val is None else str(val)+' mm'); p.setAlias('B%d'%i,name)
+    p.setStyle('B%d'%i,'bold','add')
+p.set('A47','Apertura (grados)')
+p.set('B47','0')
+p.setAlias('B47','OpenDegrees')
+p.set('C47','0 cerrada / 110 abierta')
+p.setColumnWidth('A',200); p.setColumnWidth('B',130); p.setColumnWidth('C',230)
+doc.recompute()
+assembly=doc.addObject('App::Part','Conjunto'); assembly.Label='Cerramiento MDF — conjunto'
+mobile=doc.addObject('App::DocumentObjectGroup','TapaMovil'); mobile.Label='Tapa móvil y referencias'; assembly.addObject(mobile)
+ref=doc.addObject('App::DocumentObjectGroup','ReferenciaCNC'); ref.Label='CNC — referencias provisionales'; assembly.addObject(ref)
+objects={}
+for kind,label in [('CostadoIzquierdo','Costado izquierdo'),('CostadoDerecho','Costado derecho'),('Base','Base'),('Trasera','Trasera'),('Techo','Techo'),('FrenteFijo','Frente fijo'),('Tapa','Tapa perforada'),('Policarbonato','Policarbonato 5 mm'),('Manija','Manija — referencia'),('Bisagras','Bisagras — referencia'),('Huella','Huella dinámica provisional'),('AlturaCNC','Altura nominal CNC')]:
+    o=doc.addObject('Part::FeaturePython',kind); o.Label=label; cp.Pieza(o,kind,p); objects[kind]=o
+    (mobile if kind in ('Tapa','Policarbonato','Manija','Bisagras') else ref if kind in ('Huella','AlturaCNC') else assembly).addObject(o)
+    o.ViewObject.ShapeColor=(0.91,0.91,0.89)
+    if kind=='Policarbonato': o.ViewObject.ShapeColor=(0.35,0.7,0.85); o.ViewObject.Transparency=65
+    if kind in ('Manija','Bisagras'): o.ViewObject.ShapeColor=(0.3,0.32,0.34)
+    if kind in ('Huella','AlturaCNC'): o.ViewObject.LineColor=(0.9,0.25,0.1); o.ViewObject.LineWidth=2
+ref.ViewObject.Visibility=False
+cnc=doc.addObject('App::DocumentObjectGroup','Maquina'); cnc.Label='Ultra | representación orientativa'
+hardware=doc.addObject('App::DocumentObjectGroup','Equipamiento'); hardware.Label='Sellado y herrajes | propuesta'
+for group in (cnc,hardware): assembly.addObject(group)
+for kind,label,color,alpha,group in [
+    ('BastidorCNC','Ultra | geometría simplificada',(0.17,0.28,0.38),0,cnc),
+    ('MesaCNC','Mesa en posición media | estimada',(0.35,0.52,0.65),0,cnc),
+    ('BarridoMesa','Barrido supuesto de mesa | 625 mm',(0.98,0.53,0.1),82,cnc),
+    ('ZonaMaxima','ZONA MÁXIMA XYZ | 313,5 × 307 × 78,5 mm',(0.04,0.87,0.45),50,cnc),
+    ('Marco','Contramarco fijo | sección conceptual',(0.33,0.43,0.5),0,hardware),
+    ('Burlete','Junta continua | comprimida',(0.05,0.35,0.25),0,hardware),
+    ('Compases','Compases con bloqueo | reserva',(0.89,0.5,0.12),0,hardware),
+    ('SoportesMoviles','Anclajes móviles | referencia',(0.5,0.35,0.1),0,mobile),
+    ('Cierres','Cierres de tracción | reserva',(0.85,0.39,0.06),0,hardware),
+    ('Ganchos','Contracierres | reserva',(0.8,0.39,0.06),0,mobile)]:
+    o=doc.addObject('Part::FeaturePython',kind); cp.Pieza(o,kind,p); objects[kind]=o
+    o.Label=label; group.addObject(o)
+    o.ViewObject.ShapeColor=color; o.ViewObject.Transparency=alpha
+    if kind=='BarridoMesa': o.ViewObject.Visibility=False
+for name in ('CostadoDerecho','Tapa','Techo'):
+    objects[name].ViewObject.Transparency=75
+
+doc.recompute()
+# Verify recompute and report independent geometry tests.
+log=[]
+def check(name,condition):
+    log.append(('%s: '%name)+('OK' if condition else 'ERROR'))
+    if not condition: raise ValueError(name)
+check('Profundidad inicial',abs(p.Depth.Value-764)<1e-7)
+base0=objects['Base'].Shape.BoundBox.YLength; roof0=objects['Techo'].Shape.BoundBox.YLength; lid0=objects['Tapa'].Shape.Volume
+p.set('B6','635 mm'); doc.recompute()
+check('Regeneración profundidad 774',abs(p.Depth.Value-774)<1e-6 and abs(objects['Base'].Shape.BoundBox.YLength-base0-10)<1e-6 and abs(objects['Techo'].Shape.BoundBox.YLength-roof0-10)<1e-6 and abs(objects['Tapa'].Shape.Volume-lid0)<1e-5)
+p.set('B6','625 mm'); doc.recompute()
+# Test height also changes the sloping lid and restore.
+p.set('B10','620 mm'); doc.recompute(); check('Regeneración altura 620',abs(p.Height.Value-620)<1e-6 and abs(objects['Tapa'].Shape.Volume-lid0)>1); p.set('B10','604 mm'); doc.recompute()
+keys=['CostadoIzquierdo','CostadoDerecho','Base','Trasera','Techo','FrenteFijo','Tapa','Policarbonato']
+for k in keys: check(k+' sólido válido único',objects[k].Shape.isValid() and len(objects[k].Shape.Solids)==1)
+wood=keys[:7]
+for i,a in enumerate(wood):
+    for b in wood[i+1:]: check('Sin solape '+a+' / '+b,objects[a].Shape.common(objects[b].Shape).Volume<1e-5)
+bb=Part.makeCompound([objects[k].Shape for k in wood]).BoundBox
+check('Exterior 800 x 800 x 640',all(abs(a-b)<1e-6 for a,b in zip((bb.XLength,bb.YLength,bb.ZLength),(800,800,640))))
+
+for k,width,length in zip(wood,[800,800,770,770,770,770,760],[640,640,800,640,520,115,590]):
+    box=objects[k].Shape.BoundBox
+    if k.startswith('Costado'): dims=(box.YLength,box.ZLength)
+    elif k=='Tapa':
+        dims=(box.XLength,max(edge.Length for edge in objects[k].Shape.Edges if edge.BoundBox.XLength<1e-6))
+    else: dims=(box.XLength,box.YLength if k in ('Base','Techo') else box.ZLength)
+    check('%s %d x %d'%(k,width,length),all(abs(a-b)<1e-6 for a,b in zip(dims,(width,length))))
+L=p.SlopeLength.Value; u=Vector(0,p.BevelRun.Value/L,p.Rise.Value/L); n=Vector(0,-u.z,u.y); s0=p.WindowBottom.Value+p.EndGap.Value-4.5
+def point(x,s,n0): return Vector(x,0,p.FrontHeight.Value)+u*s+n*n0
+x0=(p.Width.Value-400)/2
+points=[point(x0,s0,-1),point(x0+400,s0,-1),point(x0+400,s0+300,-1),point(x0,s0+300,-1)]; points.append(points[0]); cutter=Part.Face(Part.makePolygon(points)).extrude(n*20)
+check('Abertura pasante 400 x 300',objects['Tapa'].Shape.common(cutter).Volume<1e-5 and len(objects['Tapa'].Shape.Faces)>=10)
+check('Policarbonato volumen 440 x 340 x 5',abs(objects['Policarbonato'].Shape.Volume-440*340*5)<1e-5)
+check('PC sin solape MDF',all(objects[k].Shape.common(objects['Policarbonato'].Shape).Volume<1e-5 for k in wood))
+for name in wood+['Policarbonato','Manija']:
+    check('Eje de referencia libre de '+name,objects['Bisagras'].Shape.distToShape(objects[name].Shape)[0]>0.01)
+for k in ('BastidorCNC','MesaCNC','ZonaMaxima','BarridoMesa','Marco','Burlete','Cierres','Compases','Ganchos','SoportesMoviles'):
+    check(k+' geometría válida',objects[k].Shape.isValid() and objects[k].Shape.Volume>0)
+p.set("B47","110"); doc.recompute()
+check("Apertura 110 y extensión",doc.Tapa.Shape.BoundBox.ZMax>1070 and doc.Compases.Shape.BoundBox.ZMax>730)
+p.set("B47","0"); doc.recompute()
+check("Retorno a cierre",doc.Tapa.Shape.BoundBox.ZMax<620)
+Gui.activeDocument().activeView().viewAxonometric(); Gui.activeDocument().activeView().fitAll()
+doc.recompute(); doc.saveAs(os.path.join(root,'cerramiento_genmitsu_3030.FCStd'))
+open(os.path.join(root,'comprobaciones.txt'),'w').write('\n'.join(log)+'\n')
+print('\n'.join(log))
+if os.environ.get('CNC_COVER_BATCH') == '1': os._exit(0)

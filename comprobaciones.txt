@@ -1,0 +1,64 @@
+Profundidad inicial: OK
+Regeneración profundidad 774: OK
+Regeneración altura 620: OK
+CostadoIzquierdo sólido válido único: OK
+CostadoDerecho sólido válido único: OK
+Base sólido válido único: OK
+Trasera sólido válido único: OK
+Techo sólido válido único: OK
+FrenteFijo sólido válido único: OK
+Tapa sólido válido único: OK
+Policarbonato sólido válido único: OK
+Sin solape CostadoIzquierdo / CostadoDerecho: OK
+Sin solape CostadoIzquierdo / Base: OK
+Sin solape CostadoIzquierdo / Trasera: OK
+Sin solape CostadoIzquierdo / Techo: OK
+Sin solape CostadoIzquierdo / FrenteFijo: OK
+Sin solape CostadoIzquierdo / Tapa: OK
+Sin solape CostadoDerecho / Base: OK
+Sin solape CostadoDerecho / Trasera: OK
+Sin solape CostadoDerecho / Techo: OK
+Sin solape CostadoDerecho / FrenteFijo: OK
+Sin solape CostadoDerecho / Tapa: OK
+Sin solape Base / Trasera: OK
+Sin solape Base / Techo: OK
+Sin solape Base / FrenteFijo: OK
+Sin solape Base / Tapa: OK
+Sin solape Trasera / Techo: OK
+Sin solape Trasera / FrenteFijo: OK
+Sin solape Trasera / Tapa: OK
+Sin solape Techo / FrenteFijo: OK
+Sin solape Techo / Tapa: OK
+Sin solape FrenteFijo / Tapa: OK
+Exterior 800 x 800 x 640: OK
+CostadoIzquierdo 800 x 640: OK
+CostadoDerecho 800 x 640: OK
+Base 770 x 800: OK
+Trasera 770 x 640: OK
+Techo 770 x 520: OK
+FrenteFijo 770 x 115: OK
+Tapa 760 x 590: OK
+Abertura pasante 400 x 300: OK
+Policarbonato volumen 440 x 340 x 5: OK
+PC sin solape MDF: OK
+Eje de referencia libre de CostadoIzquierdo: OK
+Eje de referencia libre de CostadoDerecho: OK
+Eje de referencia libre de Base: OK
+Eje de referencia libre de Trasera: OK
+Eje de referencia libre de Techo: OK
+Eje de referencia libre de FrenteFijo: OK
+Eje de referencia libre de Tapa: OK
+Eje de referencia libre de Policarbonato: OK
+Eje de referencia libre de Manija: OK
+BastidorCNC geometría válida: OK
+MesaCNC geometría válida: OK
+ZonaMaxima geometría válida: OK
+BarridoMesa geometría válida: OK
+Marco geometría válida: OK
+Burlete geometría válida: OK
+Cierres geometría válida: OK
+Compases geometría válida: OK
+Ganchos geometría válida: OK
+SoportesMoviles geometría válida: OK
+Apertura 110 y extensión: OK
+Retorno a cierre: OK

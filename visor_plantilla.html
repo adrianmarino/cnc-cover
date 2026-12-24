@@ -1,0 +1,86 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultra · Espacio de trabajo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#162f42;font:16px system-ui}
+main{display:grid;grid-template-columns:1fr 310px;min-height:100vh;align-items:center}
+aside{background:white;padding:2rem;align-self:stretch;box-shadow:0 0 30px #132f4012}
+canvas{display:block;width:100%;height:94vh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+small{color:#006861;font-weight:700;letter-spacing:.06em}h1{font-size:1.6rem;line-height:1.15}
+label{display:block;margin:1rem 0;cursor:pointer}input{accent-color:#006861}
+button{background:#163649;color:white;border:0;border-radius:6px;padding:10px 12px;cursor:pointer}
+p{font-size:.9rem;line-height:1.55;color:#405365}b{color:#006849}
+@media(max-width:760px){main{display:flex;flex-direction:column}canvas{height:52vh}aside{padding:1rem 1.5rem}label{display:inline-block;margin:.5rem .8rem .5rem 0}}
+</style>
+<main><canvas id="vista" aria-label="Modelo orientable del cerramiento y la máquina"></canvas>
+<aside><small>GENMITSU 3030-PROVer ULTRA · R04</small>
+<h1>Espacio de trabajo</h1>
+<b>313,5 × 307 × 78,5 mm</b>
+<p>El volumen verde indica el recorrido nominal XYZ sobre la mesa centrada. La herramienta, las fijaciones y la pieza pueden reducir el espacio útil.</p>
+<label><input id="openLid" type="checkbox" checked> Tapa abierta a 110°</label>
+<label><input id="cut" type="checkbox" checked> Ocultar techo y lado derecho</label>
+<label><input id="hardware" type="checkbox" checked> Herrajes y junta</label>
+<label><input id="solo" type="checkbox"> Aislar máquina y recorridos</label>
+<label><input id="work" type="checkbox" checked> Zona máxima XYZ</label>
+<label><input id="baseOnly" type="checkbox"> Ocultar bastidor y husillo</label>
+<label><input id="swept" type="checkbox"> Barrido estimado de mesa</label>
+<button id="plan">Desde arriba</button> <button id="reset">Restablecer</button>
+<p>Arrastrá para girar. Usá la rueda para acercar. En planta, pulsá «Restablecer» para recuperar el conjunto.</p>
+<p>Máquina simplificada. Mesa a 100 mm de altura y barrido de 625 mm supuestos. Los herrajes representan el espacio previsto.</p></aside></main>
+<script>
+const scenes=/*MALLAS*/;
+function render(scene,N,M,yaw,angle,zoom,flags){
+ const pixels=new Uint8ClampedArray(N*M*4),depth=new Float32Array(N*M).fill(-1e7);
+ const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(angle),v=Math.sin(angle);
+ const k=zoom*Math.min(N/1300,M/(flags.openLid?1570:1190)),z0=flags.openLid?470:298;
+ const project=([x,y,z])=>{
+   x-=382;y-=382;z-=z0;const q=y*c-x*s;
+   return [N/2+k*(x*c+y*s),M/2-k*(z*u+q*v),z*v-q*u]
+ };
+ function triangle(a,b,d,col,alpha){
+   const [x,y,z]=a,dx=b[0]-x,dy=b[1]-y,ex=d[0]-x,ey=d[1]-y;
+   const det=dx*ey-dy*ex;if(Math.abs(det)<0.001)return;
+   const dz=(b[2]-z)*k,ez=(d[2]-z)*k,nx=dy*ez-dz*ey,ny=dz*ex-dx*ez;
+   const light=.60+.40*Math.abs((.32*nx+.64*ny-.70*det)/Math.hypot(nx,ny,det));
+   const r=(col>>16)*light,g=((col>>8)&255)*light,bl=(col&255)*light;
+   const i0=Math.max(0,Math.ceil(Math.min(x,b[0],d[0]))),i1=Math.min(N-1,Math.max(x,b[0],d[0]));
+   const j0=Math.max(0,Math.ceil(Math.min(y,b[1],d[1]))),j1=Math.min(M-1,Math.max(y,b[1],d[1]));
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+     const A=((i-x)*ey-(j-y)*ex)/det,B=(dx*(j-y)-dy*(i-x))/det;
+     if(A<0||B<0||A+B>1.000001)continue;
+     let f=j*N+i,h=z+A*(b[2]-z)+B*(d[2]-z);if(h<=depth[f])continue;
+     depth[f]=h;f*=4;
+     const old=(1-alpha)*pixels[f+3]/255,w=alpha+old;
+     pixels[f]=(pixels[f]*old+r*alpha)/w;pixels[f+1]=(pixels[f+1]*old+g*alpha)/w;pixels[f+2]=(pixels[f+2]*old+bl*alpha)/w;pixels[f+3]=255*w;
+   }
+ }
+ for(const [name,[color,vertices,faces]] of Object.entries(scene)){
+   if(flags.baseOnly&&name==="BastidorCNC")continue;
+   if(flags.solo&&!["BastidorCNC","MesaCNC","ZonaMaxima","BarridoMesa"].includes(name))continue;
+   if(flags.cut&&['CostadoDerecho','Techo'].includes(name))continue;
+   if(!flags.hardware&&['Cierres','Ganchos','Compases','Bisagras','Manija','SoportesMoviles','Burlete'].includes(name))continue;
+   if(!flags.work&&name==='ZonaMaxima'||!flags.swept&&name==='BarridoMesa')continue;
+   const pts=vertices.map(project),opacity=({Policarbonato:.24,ZonaMaxima:.75,BarridoMesa:.55})[name]||1;
+   for(const [a,b,d] of faces)triangle(pts[a],pts[b],pts[d],color,opacity)
+ }
+ return pixels
+}
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let yaw=.57,elevation=.45,zoom=1.12,last,frame;
+function draw(){
+ cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+  const ratio=Math.min(devicePixelRatio,1.6,1700/canvas.clientWidth);
+  canvas.width=canvas.clientWidth*ratio;canvas.height=canvas.clientHeight*ratio;
+  const flags=Object.fromEntries([...document.querySelectorAll('input')].map(i=>[i.id,i.checked]));
+  const data=render(scenes[+flags.openLid],canvas.width,canvas.height,yaw,elevation,zoom,flags);
+  ctx.putImageData(new ImageData(data,canvas.width,canvas.height),0,0)
+ })
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
+canvas.onpointerup=canvas.onpointercancel=()=>last=null;
+canvas.onpointermove=e=>{if(!last)return;yaw+=(e.clientX-last[0])*.008;elevation=Math.max(-1.5,Math.min(Math.PI/2,elevation+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY];draw()};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.5,zoom*Math.exp(-e.deltaY/700)));draw()};
+document.querySelector('#plan').onclick=()=>{yaw=0;elevation=Math.PI/2;zoom=1.5;document.querySelector("#baseOnly").checked=true;document.querySelector("#solo").checked=true;document.querySelector('#cut').checked=true;document.querySelector('#openLid').checked=true;draw()};
+document.querySelector('#reset').onclick=()=>{yaw=.57;elevation=.45;zoom=1.12;document.querySelectorAll('input').forEach(i=>i.checked=i.defaultChecked);draw()};
+window.onresize=window.onchange=draw;draw();
+</script></html>

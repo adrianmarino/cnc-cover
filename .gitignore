@@ -1,0 +1,15 @@
+# Archivos locales y credenciales
+.aws/
+.codex/
+.agents/
+.env
+.env.*
+# Archivos temporales de FreeCAD y Python
+*.FCBak
+*.FCStd[0-9]*
+*.FCStd.lock
+__pycache__/
+*.py[cod]
+# Paquetes de distribución y exportación antigua vacía
+Genmitsu_Ultra_R*.zip
+cerramiento_techdraw_A3.pdf
