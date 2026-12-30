@@ -1,8 +1,51 @@
-# Genmitsu 3030-PROVer Ultra · Armario R14
+# Cerramiento para Genmitsu 3030-PROVer Ultra
 
-[Modelo FreeCAD R14](cabinet_R14.FCStd) · [Planos A3 y despiece R14](cabinet_drawings_R14.pdf)
+Modelo paramétrico de FreeCAD con puerta frontal, ventana de policarbonato y cierre perimetral. La **revisión 14** incorpora uniones a 90°, iluminación interior y aspiración de viruta.
 
-**La versión vigente es R14**, con puerta frontal superpuesta. Para verla en 3D, abrí el modelo de FreeCAD de arriba. El visor local muestra el armario R14. El grupo Ultra del mismo archivo FreeCAD contiene la máquina y sus recorridos.
+**[Abrir el visor 3D en GitHub Pages](https://adrianmarino.github.io/cnc-cover/)** · [Descargar para uso sin conexión](https://github.com/adrianmarino/cnc-cover/raw/refs/heads/main/Genmitsu_3D.html)
+
+![Armario R14 cerrado, abierto y vista superior de la CNC con el barrido de mesa](views_R14.jpg)
+
+## Explorar el diseño
+
+- **[Visor 3D](https://adrianmarino.github.io/cnc-cover/)**. Girá el conjunto con el mouse. Activá **Mostrar cotas** para medir la ventana y **Mostrar aristas** para ver las uniones. Los enlaces públicos apuntan a `main`. Para ver esta rama, [levantá el visor local](#cómo-levantar-el-visor-local).
+- **[Planos técnicos en PDF](cabinet_drawings_R14.pdf)**. Ocho hojas A3 con despiece, puerta, herrajes, máquina, servicios y fijaciones. Imprimí al 100 %.
+- **[Modelo FreeCAD](cabinet_R14.FCStd)**. El grupo Ultra contiene la máquina y sus recorridos. Consultá la [guía de regeneración](#consultar-y-regenerar-r14) para modificar el diseño.
+- **[Revisión industrial](#verificaciones-y-límites-de-r14)**. Consultá las hipótesis, las verificaciones y las pruebas pendientes.
+
+## Medidas principales
+
+| Elemento | Medidas en mm |
+|---|---|
+| Carcasa de MDF sin puerta | 800 × 768 × 640 |
+| Exterior cerrado sin herrajes | 800 × 790 × 640 |
+| Exterior cerrado con herrajes | 828 × 850 × 640 |
+| Interior hasta el plano frontal | 764 × 750 × 604 |
+| Puerta de MDF | 800 × 640 × 18 |
+| Abertura y visor | 400 × 300 y 440 × 340 × 5 |
+| CNC nominal | 555 × 533 × 421 |
+| Recorridos XYZ de referencia | 313,5 × 307 × 78,5 |
+
+El [dibujo de SainSmart para la Ultra](https://www.sainsmart.com/cdn/shop/files/101-60-3030PU_4.webp?v=1776753815&width=1445) indica las dimensiones y los recorridos. El barrido estimado de 625 mm deja 62,5 mm delante y detrás con la mesa centrada. Consultá [cómo medir las holguras](#cómo-medir-las-holguras).
+
+## Estado de validación
+
+El [generador](cabinet.py) reabre el modelo y comprueba 84 componentes del armario, 53 sólidos de la CNC y 23 posiciones de la puerta entre 0° y 110°. El modelo representa el contacto del burlete sin calcular su presión ni la atenuación acústica.
+
+**Diseño provisional.** Antes de cortar, comprobar el recorrido real con cables y aspiración, el acceso a la parada, la retención de la puerta, las uniones y la ventilación. El cerramiento no está certificado como resguardo.
+
+![Interior del armario R14 con la CNC y la manguera de aspiración, sin techo ni lateral derecho](preview_R14.jpg)
+
+## Índice de documentación
+
+| Tema | Dónde consultarlo |
+|---|---|
+| Armario R14 | [Dimensiones y montaje](#dimensiones-y-montaje) · [Regenerar modelo y planos](#consultar-y-regenerar-r14) · [Verificaciones y límites](#verificaciones-y-límites-de-r14) |
+| Criterios para modificar el diseño y revisar los planos | [Reglas del proyecto](AGENTS.md) |
+| Antecedentes del diseño inclinado | [Especificación inicial de FreeCAD](codex_freecad_instructions.md) · [Revisión industrial R04](industrial_design_review.md) |
+| Pruebas de la tapa inclinada R04 | [Control de sólidos](geometry_checks.txt) · [Giro y visibilidad](usage_test.txt) · [Script de ensayo](check_usage.py) |
+| Archivos y herramientas R04 | [Guía histórica](#archivo-histórico-r04--tapa-inclinada--24122026) · [Modelo paramétrico](parametric_enclosure.py) · [Abrir](open_enclosure.FCMacro) · [Crear](create_enclosure.FCMacro) · [Generar planos](enclosure_drawings.py) |
+| Visor R14 | [Levantar el servidor](#cómo-levantar-el-visor-local) · [Actualizar el sitio](#cómo-actualizar-el-sitio) · [Controles y publicación](#visor-y-publicación-de-r14) |
 
 ## Cómo levantar el visor local
 
@@ -33,17 +76,6 @@ Recargá [el sitio local](http://127.0.0.1:8765/) con **Ctrl + Shift + R**. Pod�
 Si cambiaste el diseño en los scripts, seguí la [secuencia completa de regeneración](#consultar-y-regenerar-r14). **Si editaste el modelo directamente en FreeCAD, guardá una copia antes de ejecutar `cabinet.py`** porque sobrescribe el archivo con los parámetros del script.
 
 Para actualizar la web pública, los archivos generados y sus fuentes deben llegar a la rama `main`. GitHub Pages publica el contenido de `docs/`. Los cambios locales no se publican automáticamente.
-
-## Índice de documentación
-
-| Tema | Dónde consultarlo |
-|---|---|
-| Armario R14 | [Dimensiones y montaje](#dimensiones-y-montaje) · [Regenerar modelo y planos](#consultar-y-regenerar-r14) · [Verificaciones y límites](#verificaciones-y-límites-de-r14) |
-| Criterios para modificar el diseño y revisar los planos | [Reglas del proyecto](AGENTS.md) |
-| Antecedentes del diseño inclinado | [Especificación inicial de FreeCAD](codex_freecad_instructions.md) · [Revisión industrial R04](industrial_design_review.md) |
-| Pruebas de la tapa inclinada R04 | [Control de sólidos](geometry_checks.txt) · [Giro y visibilidad](usage_test.txt) · [Script de ensayo](check_usage.py) |
-| Archivos y herramientas R04 | [Guía histórica](#archivo-histórico-r04--tapa-inclinada--24122026) · [Modelo paramétrico](parametric_enclosure.py) · [Abrir](open_enclosure.FCMacro) · [Crear](create_enclosure.FCMacro) · [Generar planos](enclosure_drawings.py) |
-| Visor R14 | [Levantar el servidor](#cómo-levantar-el-visor-local) · [Actualizar el sitio](#cómo-actualizar-el-sitio) · [Controles y publicación](#visor-y-publicación-de-r14) |
 
 ## Cómo medir las holguras
 
