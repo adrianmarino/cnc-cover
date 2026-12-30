@@ -9,7 +9,7 @@ Modelo paramétrico de FreeCAD con puerta frontal, ventana de policarbonato y ci
 ## Explorar el diseño
 
 - **[Visor 3D](https://adrianmarino.github.io/cnc-cover/)**. Girá el conjunto con el mouse. Activá **Mostrar cotas** para medir la ventana y **Mostrar aristas** para ver las uniones. Los enlaces públicos apuntan a `main`. Para ver esta rama, [levantá el visor local](#cómo-levantar-el-visor-local).
-- **[Planos técnicos en PDF](cabinet_drawings_R14.pdf)**. Ocho hojas A3 con despiece, puerta, herrajes, máquina, servicios y fijaciones. Imprimí al 100 %.
+- **[Planos técnicos en PDF](cabinet_drawings_R14.pdf)**. Revisión R14 / P2. Nueve hojas A3 con despiece, puerta, herrajes, máquina, servicios y fijaciones. Imprimí al 100 %.
 - **[Modelo FreeCAD](cabinet_R14.FCStd)**. El grupo Ultra contiene la máquina y sus recorridos. Consultá la [guía de regeneración](#consultar-y-regenerar-r14) para modificar el diseño.
 - **[Revisión industrial](#verificaciones-y-límites-de-r14)**. Consultá las hipótesis, las verificaciones y las pruebas pendientes.
 
@@ -31,6 +31,8 @@ El [dibujo de SainSmart para la Ultra](https://www.sainsmart.com/cdn/shop/files/
 ## Estado de validación
 
 El [generador](cabinet.py) reabre el modelo y comprueba 84 componentes del armario, 53 sólidos de la CNC y 23 posiciones de la puerta entre 0° y 110°. El modelo representa el contacto del burlete sin calcular su presión ni la atenuación acústica.
+
+**Planos R14 / P2 en revisión.** Esta edición sustituye al PDF de ocho hojas. Las vistas exteriores de los laterales tienen el frente en extremos opuestos. El paso eléctrico Ø10 va solo en el techo. El paso de aspiración Ø54 se mide desde la cara interior de la trasera. Las secciones de tornillería muestran diámetros nominales. La broca guía, la profundidad de perforación, las tolerancias de montaje y el ajuste del visor dependen de los materiales y herrajes elegidos.
 
 **Diseño provisional.** Antes de cortar, comprobar el recorrido real con cables y aspiración, el acceso a la parada, la retención de la puerta, las uniones y la ventilación. El cerramiento no está certificado como resguardo.
 
@@ -156,7 +158,7 @@ python cabinet_drawings.py
 /usr/bin/python viewer.py
 ```
 
-[cabinet.py](cabinet.py) sobrescribe el modelo con los valores del script, lo reabre y exporta las [medidas verificadas](cabinet_dimensions_R14.json). [cabinet_drawings.py](cabinet_drawings.py) lee ese archivo y genera ocho hojas A3. La primera muestra el conjunto y el despiece. La segunda detalla la puerta, el visor y el burlete. La tercera ubica bisagras, manija y cierres. La cuarta muestra la CNC en planta y alzado. La quinta acota el techo y la trasera. La sexta detalla el conducto y la zapata. La séptima acota la carcasa y la octava detalla la ventana y los tornillos de los herrajes. Imprimí al 100 %.
+[cabinet.py](cabinet.py) sobrescribe el modelo con los valores del script, lo reabre y exporta las [medidas verificadas](cabinet_dimensions_R14.json). [cabinet_drawings.py](cabinet_drawings.py) usa [cabinet_views.py](cabinet_views.py) con FreeCAD y TechDraw para contrastar las medidas con los sólidos guardados y proyectar las vistas. Genera nueve hojas A3. La primera muestra el conjunto y el despiece. La segunda detalla la puerta, el visor y el burlete. La tercera ubica bisagras, manija y cierres. La cuarta muestra la CNC en planta y alzado. La quinta acota el techo y la trasera. La sexta detalla el conducto y la zapata. La séptima acota la carcasa y la octava detalla la ventana y los tornillos de los herrajes. La novena muestra el lateral izquierdo y la base desde fuera. Imprimí al 100 %.
 
 Los cambios manuales en FreeCAD no se transfieren automáticamente al PDF. Para conservar otra configuración, actualizá los parámetros del generador, las comprobaciones y las cotas específicas de R14 en ambos scripts. Contrastá las vistas, escalas y cortes con los sólidos guardados.
 
