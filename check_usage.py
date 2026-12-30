@@ -1,13 +1,13 @@
-"""Comprobación de uso de la revisión 04. Ejecutar con python verificar_uso.py."""
+"""Comprobación de uso de la revisión 04. Ejecutar con python check_usage.py."""
 import pathlib
 from math import hypot
 import sys
 root=pathlib.Path(__file__).resolve().parent
 sys.path.append('/usr/lib/freecad/lib')
 import FreeCAD as App, Part
-import cerramiento_parametrico as cp
+import parametric_enclosure as cp
 
-doc=App.openDocument(str(root/'cerramiento_genmitsu_3030.FCStd'))
+doc=App.openDocument(str(root/'genmitsu_3030_enclosure.FCStd'))
 for o in doc.Objects:
     if o.TypeId=='Part::FeaturePython':
         o.Proxy=cp.Pieza.__new__(cp.Pieza)

@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#122f3e">
+<title>Armario CNC R14 · Genmitsu 3030-PROVer Ultra</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#153343;background:#f2f6f7;font:15px/1.45 system-ui,sans-serif}
+header,.toolbar,.status,.layer,.tools,nav{display:flex;align-items:center}
+header{background:#122f3e;color:white;padding:0 4vw;height:68px;gap:16px}
+header svg{color:#61e1b3}
+header strong{font-size:18px;letter-spacing:-.4px}
+header span{border-left:1px solid #55707b;padding-left:16px;color:#cedeeb}
+nav{margin-left:auto;gap:22px}
+nav a{font-weight:600;font-size:14px;color:white;text-underline-offset:5px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100dvh - 68px)}
+section{position:relative;background:radial-gradient(#bed0d68a .8px,transparent 1px) 50% 50%/19px 19px}
+canvas,#dimensions{display:block;position:absolute;inset:62px 0 50px;width:100%;height:calc(100% - 112px);touch-action:none;cursor:grab}
+#dimensions{pointer-events:none}canvas:active{cursor:grabbing}
+.toolbar,.status{position:absolute;justify-content:space-between;gap:8px;left:22px;right:22px}
+.toolbar{top:16px;justify-content:flex-end}.status{bottom:16px;font-size:12px;color:#486473}
+#engine{background:#e0f3eb;color:#095844;border-radius:6px;padding:5px 9px;font-weight:650;cursor:help}
+#engine.software{background:#fcead6;color:#824014}
+button{font:600 13px system-ui;background:white;color:inherit;border:1px solid #c5d3d9;padding:9px 12px;border-radius:7px;cursor:pointer}
+button:hover{background:#e4f5ef;border-color:#478576}
+.tools{gap:5px}.tools button{min-width:36px}
+aside{background:white;border-left:1px solid #d4dfe3;padding:26px}
+h1{font-size:23px;line-height:1.2;letter-spacing:-.6px;margin:5px 0 18px}
+small,h2{text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:1.2px;color:#486473}
+h2{margin:22px 0 6px}
+.measure{padding:14px;background:#e9f8f1;color:#08563e;border-radius:8px}
+.measure strong{font-size:20px;display:block}
+.layer{min-height:40px;border-bottom:1px solid #edf1f3;cursor:pointer;gap:9px;font-size:14px}
+input{appearance:none;margin:0 0 0 auto;width:34px;height:20px;background:#c1cfd5;border-radius:20px;padding:3px;cursor:pointer;flex-shrink:0}
+input:checked{background:#087861}
+input::before{content:'';display:block;width:14px;height:14px;background:white;border-radius:50%}
+input:checked::before{transform:translateX(14px)}
+.swatch{width:10px;height:10px;border-radius:3px}
+p{color:#496473;font-size:13px;margin:16px 0 0}
+@media(max-width:800px){
+ header{height:54px;gap:8px}header span,.hint{display:none}nav{gap:10px}nav a{font-size:12px}
+ main{display:block}section{height:60dvh;min-height:360px}aside{padding:20px;border-top:1px solid #ccdbe1}
+ .toolbar,.status{left:12px;right:12px}.toolbar{top:10px}.status{bottom:10px}
+ canvas,#dimensions{inset:52px 0 42px;height:calc(100% - 94px)}button{font-size:12px;padding:9px}
+ h1{font-size:21px}.layer{min-height:44px}
+}
+</style>
+<header>
+<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M2 9 16 2l14 7v15l-14 6-14-6zm0 0 14 7 14-7M16 16v14M9 6l14 7"/></svg>
+<strong>CNC Cover</strong><span>Genmitsu 3030-PROVer Ultra</span>
+<nav><a href="data:application/pdf;base64,PDF_DATA" download="cabinet_drawings_R14.pdf">Planos A3</a><a href="https://github.com/adrianmarino/cnc-cover">GitHub ↗</a></nav>
+</header>
+<main>
+<section aria-label="Modelo 3D">
+<canvas id="vista" aria-label="Cerramiento y máquina. Arrastrá para girar."></canvas><svg id="dimensions" aria-hidden="true"></svg>
+<div class="toolbar">
+<div class="tools"><button id="minus" aria-label="Alejar">−</button><button id="plus" aria-label="Acercar">+</button></div>
+</div>
+<div class="status"><span id="engine" role="status">Iniciando visor…</span><span class="hint">Arrastrá para girar · Rueda para acercar</span></div>
+</section>
+<aside>
+<small>Revisión 14 · Modelo interactivo</small>
+<h1>Armario CNC R14</h1>
+<div class="measure">Caja cerrada sin herrajes<strong>800 × 790 × 640 mm</strong></div>
+<label class="layer">Mostrar cotas (mm)<input id="dims" type="checkbox"></label>
+<label class="layer">Holguras interiores (mm)<input id="gaps" type="checkbox"></label>
+<div id="readout" style="color:#006462;font-size:13px"></div>
+<h2>Cerramiento</h2>
+<label class="layer">Mostrar aristas<input id="edges" type="checkbox" checked></label>
+<label class="layer">Puerta abierta a 110°<input id="openDoor" type="checkbox"></label>
+<label class="layer">Ocultar techo y lado derecho<input id="cut" type="checkbox"></label>
+<label class="layer">Herrajes y burlete<input id="hardware" type="checkbox" checked></label>
+<label class="layer">Barras LED del techo<input id="lights" type="checkbox" checked></label>
+<label class="layer">Zapata y manguera<input id="dust" type="checkbox" checked></label>
+<label class="layer">Detalle de la zapata<input id="shoe" type="checkbox"></label>
+<h2>Máquina</h2>
+<label class="layer">Aislar máquina y recorridos<input id="solo" type="checkbox"></label>
+<label class="layer">Ocultar bastidor y husillo<input id="baseOnly" type="checkbox"></label>
+<label class="layer"><i class="swatch" style="background:#16bc81"></i>Zona máxima XYZ<input id="work" type="checkbox"></label>
+<label class="layer"><i class="swatch" style="background:#eb9220"></i>Barrido estimado de mesa<input id="swept" type="checkbox" checked></label>
+<p>Y útil · 300 mm según el manual. Activá Holguras interiores y el barrido para verla. Carrera ≈ 307 mm según el gráfico comercial. Barrido ≈ 625 mm incluyendo la mesa. Ambos pendientes de verificar en la máquina. Las fijaciones, la herramienta y la pieza pueden reducirlo.</p>
+<p>Ultra 710 W de referencia. La altura de mesa de 100 mm y el barrido de 625 mm son estimaciones. Herrajes de referencia. Los dos cierres se muestran liberados al abrir.</p>
+</aside></main>
+<script>
+const scenes=/*MALLAS*/;
+const dustParts=/*DUST*/;
+const machineParts=/*MACHINE*/;
+const opacityOf=name=>({Visor:.24,ZonaMaxima:.75,BarridoMesa:.55})[name]||1;
+function visible(name,flags){
+   if(flags.gaps)return machineParts.includes(name)&&name!=='ZonaMaxima'&&(name!=='BarridoMesa'||flags.swept);
+   if(flags.shoe)return dustParts.includes(name)&&!['Manguera','Nervios','GuiaTubo'].includes(name);
+   if(/^(Led|Perfil)/.test(name))return flags.lights&&!flags.solo&&!flags.cut;
+   if(dustParts.includes(name))
+     return flags.dust&&!flags.baseOnly&&!(name==='GuiaTubo'&&flags.solo);
+   if(flags.baseOnly&&machineParts.includes(name)&&!["MesaCNC","ZonaMaxima","BarridoMesa"].includes(name))return false;
+   if(flags.solo&&!machineParts.includes(name))return false;
+   if(flags.cut&&(['LateralDerecho','Techo'].includes(name)||/^Tornillo(Der|Plano1)/.test(name)))return false;
+   if(!flags.hardware&&/^(Burlete|Soporte|Bisagra|Manija|Cierre|Gancho|Estribo|Fijacion|AnclajeManija|Tornillo)/.test(name))return false;
+   if(!flags.work&&name==='ZonaMaxima'||!flags.swept&&name==='BarridoMesa')return false;
+   return true;
+}
+function camera(N,M,flags,zoom){
+ if(flags.gaps)return [zoom*Math.min(N/1640,M/1580),400,375,320];
+ if(flags.shoe)return [zoom*Math.min(N/285,M/245),432.5,342.5,154];
+ const open=flags.openDoor&&!flags.solo;
+ const k=zoom*(flags.dims ? .82 : 1)*Math.min(N/(open?2250:1360),M/(open?2100:1420));
+ return [k,open?260:400,open?-45:375,flags.solo&&!flags.dust?220:350];
+}
+const measures=/*MEASURES*/;
+// Extremos de las piezas reales de la Ultra, sin los accesorios del armario.
+const fixedVertices=machineParts.filter(n=>!['ZonaMaxima','BarridoMesa'].includes(n))
+ .flatMap(n=>scenes[0][n][1]);
+const mmLabel=n=>Number(n.toFixed(1)).toLocaleString('es-AR');
+function gapData(swept){
+ const extra=measures.sidePoints.map((start,i)=>{
+  const axis=i<2?0:1,end=start.slice();
+  end[axis]=measures.inside[i===0?0:1][axis];
+  return {label:['Placa izq.','Placa der.','Trasera','Motor Y'][i],start,end,
+          structure:i<3,value:mmLabel(Math.abs(start[axis]-end[axis]))};
+ });
+ if(swept)extra.length=2;
+ return extra.concat([['Motor X',0,0],['Mando',0,1],['Techo',2,1],['Frente',1,0],[swept?'Fondo':'Reserva',1,1]].map(([label,axis,side])=>{
+  const moving=swept&&axis===1;
+  if(moving)label+=' ≈';
+  const box=moving?measures.sweep:measures.machine;
+  const edge=box[side][axis],wall=measures.inside[side][axis];
+  const points=moving?scenes[0].BarridoMesa[1]:fixedVertices;
+  const group=points.filter(p=>Math.abs(p[axis]-edge)<.1);
+  const start=group.length?[0,1,2].map(i=>group.reduce((s,p)=>s+p[i],0)/group.length):box[side].slice();
+  start[axis]=edge;
+  const end=start.slice();
+  end[axis]=wall;
+  return {label,start,end,moving,value:mmLabel(Math.abs(wall-edge))};
+ }));
+}
+const gaps=[gapData(false),gapData(true)];
+function gapOverlay(W,H,project,swept){
+ const [lo,hi]=measures.inside;
+ const corners=Array.from({length:8},(_,n)=>project(lo.map((v,i)=>n&(1<<i)?hi[i]:v)));
+ let svg='';
+ for(let i=0;i<8;i++)for(const bit of [1,2,4]){
+  if(!(i&bit))svg+='<path d="M'+corners[i]+'L'+corners[i|bit]+'" stroke="#637f89" stroke-dasharray="5 4" fill="none"/>';
+ }
+ const occupied=[];
+ for(const {label,start,end,moving,structure,value} of gaps[+swept]){
+  const a=project(start),b=project(end),color=moving?'#a34c00':structure?'#335a9b':'#005955';
+  const dx=b[0]-W/2,dy=b[1]-H/2,len=Math.hypot(dx,dy)||1;
+  const rear=label==='Trasera'||label==='Motor Y'||label==='Reserva';
+  const x=Math.min(W-62,Math.max(62,b[0]+(rear?185:92)*dx/len));
+  let y=Math.min(H-15,Math.max(15,b[1]+(rear?({Trasera:-70,"Motor Y":-35,Reserva:0})[label]:38*dy/len)));
+  for(let j=0;j<10;j++){
+   const candidate=y+Math.ceil(j/2)*28*(j%2?1:-1);
+   if(candidate>=14&&candidate<=H-14&&!occupied.some(([u,v])=>Math.abs(u-x)<123&&Math.abs(v-candidate)<27)){
+    y=candidate;break;
+   }
+  }
+  occupied.push([x,y]);
+  const leader='<path d="M'+a+'L'+b+'L'+[x,y]+'" stroke="white" stroke-width="4" fill="none"/>'+
+       '<path d="M'+a+'L'+b+'L'+[x,y]+'" stroke="'+color+'" stroke-width="2" fill="none"/>';
+  svg=leader+svg;
+  for(const pt of [a,b])svg+='<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="3.5" stroke="white" fill="'+color+'"/>';
+  svg+='<rect x="'+(x-60)+'" y="'+(y-12)+'" width="120" height="24" rx="5" fill="'+color+'"/>'+
+       '<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-weight="600" font-size="13" fill="white">'+label+' '+value+'</text>';
+ }
+ return svg;
+}
+
+// Área útil del manual de la Ultra. Centrada como referencia sobre la mesa.
+function tableDimensions(project){
+ const [lo,hi]=measures.bed;
+ const [front,back]=measures.sweep;
+ const sweep=back[1]-front[1],travel=sweep-(hi[1]-lo[1]);
+ const y=(front[1]+back[1])/2;
+ return dimension((lo[0]+hi[0])/2,300,'Y útil · 300 mm','#17476d',47)
+      +dimension(lo[0],travel,'Carrera ≈ '+mmLabel(travel)+' mm','#854709',61)
+      +dimension(hi[0],sweep,'Barrido ≈ '+mmLabel(sweep)+' mm','#a34c00',61);
+ function dimension(x,span,label,color,half){
+ const point=sign=>project([x,y+sign*span/2,hi[2]]);
+ const a=point(-1),b=point(1),dx=b[0]-a[0],dy=b[1]-a[1];
+ const len=Math.hypot(dx,dy);
+ if(len<18)return '';
+ const angle=Math.atan2(dy,dx)*180/Math.PI;
+ const offset=len<half*2+10?(x===hi[0]?18:-18):0;
+ return `<g transform="translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${angle})">
+ <path d="M${-len/2} 0h${len}M${-len/2} -6v12M${len/2} -6v12" stroke="white" stroke-width="5"/>
+ <path d="M${-len/2} 0h${len}M${-len/2} -6v12M${len/2} -6v12" stroke="${color}" stroke-width="2"/>
+ <g transform="translate(0 ${offset}) rotate(${dx<0?180:0})">
+ <rect x="${-half}" y="-11" width="${2*half}" height="22" rx="5" fill="${color}"/>
+ <text y="4" fill="white" text-anchor="middle" font-size="12" font-weight="bold">${label}</text></g></g>`;
+ }
+}
+
+function dimensionOverlay(W,H,flags,yaw,elevation,zoom){
+ const [k,x0,y0,z0]=camera(W,H,flags,zoom);
+ const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(elevation),v=Math.sin(elevation);
+ const project=([x,y,z])=>[W/2+k*((x-x0)*c+(y-y0)*s),
+   H/2-k*((z-z0)*u+((y-y0)*c-(x-x0)*s)*v)];
+ const useful=flags.swept&&!flags.shoe&&(flags.gaps||flags.solo||flags.cut||flags.openDoor)?tableDimensions(project):'';
+ if(flags.gaps)return useful+gapOverlay(W,H,project,flags.swept);
+ const [low,high]=measures[flags.shoe?'shoe':flags.solo?(flags.swept?'sweep':flags.baseOnly?'bed':'machine'):flags.openDoor?'case':'closed'];
+ const center=project(low.map((n,i)=>(n+high[i])/2));
+ const labels=[];
+ let svg='';
+ // Para cada eje, acotar el borde de la envolvente más alejado del centro.
+ for(let i=0;i<3;i++){
+   if(i===1&&flags.solo&&flags.swept&&!flags.shoe)continue;
+   let best;
+   for(let j=0;j<4;j++){
+     const a=low.slice();
+     for(let m=1;m<=2;m++)if(j&(1<<(m-1)))a[(i+m)%3]=high[(i+m)%3];
+     const b=a.slice();b[i]=high[i];
+     const [x,y]=project(a),[X,Y]=project(b);
+     const len=Math.hypot(X-x,Y-y);
+     if(len<45)continue;
+     const nx=(y-Y)/len,ny=(X-x)/len;
+     const score=(x-center[0])*nx+(y-center[1])*ny;
+     if(!best||score>best.score)best={x,y,X,Y,nx,ny,score};
+   }
+   if(!best)continue;
+   const {x,y,X,Y,nx,ny}=best;
+   const dx=nx*19,dy=ny*19;
+   const tx=(x+X)/2+dx,ty=(y+Y)/2+dy;
+   if(tx<27||tx>W-27||ty<12||ty>H-12||labels.some(([a,b])=>Math.abs(tx-a)<55&&Math.abs(ty-b)<25))continue;
+   labels.push([tx,ty]);
+   svg+='<path d="M'+x+' '+y+'l'+dx+' '+dy+'L'+(X+dx)+' '+(Y+dy)+'L'+X+' '+Y+'" fill="none" stroke="#006462" stroke-width="1.4"/>';
+   for(const [a,b] of [[x,y],[X,Y]])svg+='<circle cx="'+(a+dx)+'" cy="'+(b+dy)+'" r="2.6" fill="#006462"/>';
+   const value=(flags.solo&&flags.swept&&!flags.shoe&&i===1?'≈ ':'')+mmLabel(high[i]-low[i]);
+   svg+='<rect x="'+(tx-26)+'" y="'+(ty-11)+'" width="52" height="22" rx="5" fill="#005955"/><text x="'+tx+'" y="'+(ty+4)+'" text-anchor="middle" fill="white" font-size="13" font-weight="bold">'+value+'</text>';
+ }
+ if(!flags.solo&&!flags.shoe){
+   const [a,b]=measures.opening;
+   const [p,q]=measures.pane;
+   const theta=flags.openDoor?-110*Math.PI/180:0;
+   const at=(x,z)=>project([-6+(x+6)*Math.cos(theta)-6*Math.sin(theta),
+     -28+(x+6)*Math.sin(theta)+6*Math.cos(theta),z]);
+   const mid=(a[0]+b[0])/2,level=(a[2]+b[2])/2;
+   const [cx,cy]=at(mid,level);
+   const caption=mmLabel(b[0]-a[0])+' × '+mmLabel(b[2]-a[2])+' mm';
+   svg+='<rect x="'+(cx-55)+'" y="'+(cy-11)+'" width="110" height="22" rx="5" fill="#005955"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" fill="white" font-size="13">'+caption+'</text>';
+   labels.push([cx,cy]);
+   const lines=[[at(a[0],a[2]),at(b[0],a[2]),b[0]-a[0]],
+                [at(a[0],a[2]),at(a[0],b[2]),b[2]-a[2]],
+                [at(p[0],q[2]),at(q[0],q[2]),q[0]-p[0]],
+                [at(q[0],p[2]),at(q[0],q[2]),q[2]-p[2]],
+                [at(mid,b[2]),at(mid,high[2]),high[2]-b[2]],
+                [at(mid,0),at(mid,a[2]),a[2]],
+                [at(0,level),at(a[0],level),a[0]],
+                [at(b[0],level),at(high[0],level),high[0]-b[0]]];
+   lines.forEach(([[x,y],[X,Y],n],i)=>{
+     const u=(x+X)/2,v=(y+Y)/2;
+     if(Math.hypot(X-x,Y-y)<34||labels.some(([l,t])=>Math.abs(l-u)<58&&Math.abs(t-v)<24))return;
+     labels.push([u,v]);
+     const c=i<2||i>=4?'#005955':'#854410';
+     svg+='<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="2"/><rect x="'+(u-28)+'" y="'+(v-11)+'" width="56" height="22" rx="4" fill="'+c+'"/><text x="'+u+'" y="'+(v+4)+'" fill="white" font-size="12" text-anchor="middle">'+(i<2||i>=4?'':'PC ')+mmLabel(n)+'</text>';
+   });
+ }
+ return svg+useful;
+}
+
+function render(scene,N,M,yaw,angle,zoom,flags){
+ const pixels=new Uint8ClampedArray(N*M*4),depth=new Float32Array(N*M).fill(-1e7);
+ const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(angle),v=Math.sin(angle);
+ const [k,x0,y0,z0]=camera(N,M,flags,zoom);
+ const project=([x,y,z])=>{
+   x-=x0;y-=y0;z-=z0;const q=y*c-x*s;
+   return [N/2+k*(x*c+y*s),M/2-k*(z*u+q*v),z*v-q*u]
+ };
+ function triangle(a,b,d,col,alpha){
+   const [x,y,z]=a,dx=b[0]-x,dy=b[1]-y,ex=d[0]-x,ey=d[1]-y;
+   const det=dx*ey-dy*ex;if(Math.abs(det)<0.001)return;
+   const dz=(b[2]-z)*k,ez=(d[2]-z)*k,nx=dy*ez-dz*ey,ny=dz*ex-dx*ez;
+   const light=.60+.40*Math.abs((.32*nx+.64*ny-.70*det)/Math.hypot(nx,ny,det));
+   const r=(col>>16)*light,g=((col>>8)&255)*light,bl=(col&255)*light;
+   const i0=Math.max(0,Math.ceil(Math.min(x,b[0],d[0]))),i1=Math.min(N-1,Math.max(x,b[0],d[0]));
+   const j0=Math.max(0,Math.ceil(Math.min(y,b[1],d[1]))),j1=Math.min(M-1,Math.max(y,b[1],d[1]));
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+     const A=((i-x)*ey-(j-y)*ex)/det,B=(dx*(j-y)-dy*(i-x))/det;
+     if(A<0||B<0||A+B>1.000001)continue;
+     let f=j*N+i,h=z+A*(b[2]-z)+B*(d[2]-z);if(h<=depth[f])continue;
+     depth[f]=h;f*=4;
+     const old=(1-alpha)*pixels[f+3]/255,w=alpha+old;
+     pixels[f]=(pixels[f]*old+r*alpha)/w;pixels[f+1]=(pixels[f+1]*old+g*alpha)/w;pixels[f+2]=(pixels[f+2]*old+bl*alpha)/w;pixels[f+3]=255*w;
+   }
+ }
+ for(const [name,[color,vertices,faces]] of Object.entries(scene)){
+   if(!visible(name,flags))continue;
+   const pts=vertices.map(project),opacity=opacityOf(name);
+   for(const [a,b,d] of faces)triangle(pts[a],pts[b],pts[d],color,opacity)
+ }
+ if(flags.edges){
+   for(const [name,[,,,edges]] of Object.entries(scene)){
+     if(!visible(name,flags))continue;
+     for(const edge of edges){
+       const [[x,y,z],[X,Y,Z]]=edge.map(project);
+       const steps=Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y)));
+       for(let i=0;i<=steps && steps;i++){
+         const t=i/steps,a=Math.round(x+t*(X-x)),b=Math.round(y+t*(Y-y));
+         if(a<0||a>=N||b<0||b>=M)continue;
+         const index=b*N+a;
+         if(z+t*(Z-z)+1/k<depth[index])continue;
+         pixels.fill(0,index*4,index*4+3);
+         pixels[index*4+3]=255;
+       }
+     }
+   }
+ }
+ return pixels
+}
+function webGLRenderer(canvas){
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'});
+ if(!gl)throw Error('WebGL 2 no disponible');
+ const program=gl.createProgram();
+ function shader(type,source){
+   const sh=gl.createShader(type);
+   gl.shaderSource(sh,source);
+   gl.compileShader(sh);
+   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+   gl.attachShader(program,sh);
+   gl.deleteShader(sh);
+ }
+ shader(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 position;
+ uniform vec4 rotation;
+ uniform vec3 scale, origin;
+ out vec3 view;
+ void main(){
+   vec3 p=position-origin;
+   float q=p.y*rotation.x-p.x*rotation.y;
+   view=vec3(dot(p.xy,rotation.xy),p.z*rotation.z+q*rotation.w,p.z*rotation.w-q*rotation.z);
+   gl_Position=vec4(view.xy*scale.xy,-view.z/1800.,1.);
+ }`);
+ shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ uniform vec4 color;
+ in vec3 view;
+ out vec4 pixel;
+ void main(){
+   if(color.a<0.){pixel=vec4(0.,0.,0.,1.);return;}
+   vec3 n=normalize(cross(dFdx(view),dFdy(view)));
+   float light=.60+.40*abs(dot(n,vec3(.32,-.64,.70)));
+   pixel=vec4(color.rgb*light,color.a);
+ }`);
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ const uniform=name=>gl.getUniformLocation(program,name);
+ const rotation=uniform('rotation'),scale=uniform('scale'),color=uniform('color');
+ // Cada estado de la puerta se carga una sola vez en los búferes de WebGL.
+ const models=scenes.map(scene=>Object.entries(scene).map(([name,[rgb,vertices,faces,edges]])=>{
+   const vao=gl.createVertexArray();
+   gl.bindVertexArray(vao);
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([...vertices.flat(),...edges.flat(2)]),gl.STATIC_DRAW);
+   gl.enableVertexAttribArray(0);
+   gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(faces.flat()),gl.STATIC_DRAW);
+   const alpha=opacityOf(name);
+   const center=vertices.reduce((p,v)=>p.map((x,i)=>x+v[i]/vertices.length),[0,0,0]);
+   return {name,vao,center,first:vertices.length,lines:edges.length*2,count:faces.length*3,alpha,rgba:[(rgb>>16)/255,((rgb>>8)&255)/255,(rgb&255)/255,alpha]};
+ }));
+ gl.enable(gl.DEPTH_TEST);
+ gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ const info=gl.getExtension('WEBGL_debug_renderer_info');
+ const device=gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
+ const software=/swiftshader|llvmpipe|softpipe|software|lavapipe|WARP\b/i.test(device);
+ statusText(software?'WebGL 2 · software':'WebGL 2',device,software);
+ return (N,M,flags)=>{
+   const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(elevation),v=Math.sin(elevation);
+   const [k,x0,y0,z0]=camera(N,M,flags,zoom);
+   gl.viewport(0,0,N,M);
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.uniform4f(rotation,c,s,u,v);
+   gl.uniform3f(scale,2*k/N,2*k/M,0);
+   gl.uniform3f(uniform('origin'),x0,y0,z0);
+   const transparent=[];
+   function paint(item){
+     gl.bindVertexArray(item.vao);
+     gl.uniform4fv(color,item.rgba);
+     gl.drawElements(gl.TRIANGLES,item.count,gl.UNSIGNED_INT,0);
+   }
+   if(flags.edges){
+     gl.enable(gl.POLYGON_OFFSET_FILL);
+     gl.polygonOffset(1,1);
+   }
+   for(const item of models[+flags.openDoor]){
+     if(!visible(item.name,flags))continue;
+     if(item.alpha===1)paint(item);
+     else transparent.push(item);
+   }
+   if(flags.edges){
+     gl.disable(gl.POLYGON_OFFSET_FILL);
+     gl.uniform4f(color,0,0,0,-1);
+     for(const item of models[+flags.openDoor]){
+       if(!item.lines||!visible(item.name,flags))continue;
+       gl.bindVertexArray(item.vao);
+       gl.drawArrays(gl.LINES,item.first,item.lines);
+     }
+   }
+   const depth=({center:[x,y,z]})=>z*v-(y*c-x*s)*u;
+   gl.enable(gl.BLEND);
+   gl.depthMask(false);
+   gl.enable(gl.CULL_FACE);
+   for(const item of transparent.sort((a,b)=>depth(a)-depth(b)))paint(item);
+   gl.disable(gl.CULL_FACE);
+   gl.depthMask(true);
+   gl.disable(gl.BLEND);
+ };
+}
+
+let canvas=document.querySelector('canvas'),paintFrame;
+let yaw=.57,elevation=.45,zoom=1.12,last,frame;
+function statusText(label,title,software){
+ const el=document.querySelector('#engine');
+ el.textContent=label;
+ el.title=title;
+ el.classList.toggle('software',software);
+}
+function useCPU(reason){
+ const replacement=canvas.cloneNode(false);
+ canvas.replaceWith(replacement);
+ canvas=replacement;
+ const ctx=canvas.getContext('2d');
+ statusText('CPU · Canvas 2D',reason,true);
+ paintFrame=(N,M,flags)=>{
+   const data=render(scenes[+flags.openDoor],N,M,yaw,elevation,zoom,flags);
+   ctx.putImageData(new ImageData(data,N,M),0,0);
+ };
+}
+function draw(){
+ cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+  const ratio=Math.min(devicePixelRatio||1,2,2800/Math.max(canvas.clientWidth,canvas.clientHeight));
+  const width=Math.max(1,Math.round(canvas.clientWidth*ratio)),height=Math.max(1,Math.round(canvas.clientHeight*ratio));
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height;
+  const flags=Object.fromEntries([...document.querySelectorAll('input')].map(i=>[i.id,i.checked]));
+  paintFrame(width,height,flags);
+  const overlay=document.querySelector('#dimensions');
+  overlay.innerHTML=(flags.dims||flags.gaps)?dimensionOverlay(canvas.clientWidth,canvas.clientHeight,flags,yaw,elevation,zoom):'';
+  const target=flags.shoe?'Zapata':flags.solo?(flags.swept?'Barrido estimado':flags.baseOnly?'Mesa estimada':'CNC sin accesorios'):flags.openDoor?'Carcasa sin puerta':'Caja sin herrajes';
+  document.querySelector('#readout').textContent=flags.gaps?
+    'Azul = placas del bastidor. Desde la base de '+measures.baseWidth+' mm quedan '+mmLabel((measures.inside[1][0]-measures.inside[0][0]-measures.baseWidth)/2)+' mm por lado. '+(flags.swept?'Naranja = holguras sin validar. Los 625 mm son una hipótesis del diseño. El manual no indica el barrido total. Desactivá el barrido para medir la CNC fija.':'Reserva = 17 mm adicionales detrás del motor Y. Activá el barrido para medir los extremos de la mesa.')+' Frente medido al borde de la base. Sin manguera ni zapata.':
+    flags.dims?target+' · mm'+(flags.shoe?'':' · Base 417 × 456. Mesa en extremos estimados: 62,5 delante y detrás.'):'';
+
+ });
+}
+function magnify(factor){zoom=Math.min(3,Math.max(.5,zoom*factor));draw()}
+function controls(){
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
+ canvas.onpointerup=canvas.onpointercancel=()=>last=null;
+ canvas.onpointermove=e=>{
+   if(!last)return;
+   // El frente del modelo sigue al puntero en ambos ejes.
+   yaw-=(e.clientX-last[0])*.008;
+   elevation=Math.max(-1.5,Math.min(Math.PI/2,elevation+(e.clientY-last[1])*.008));
+   last=[e.clientX,e.clientY];
+   draw();
+ };
+ canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY/700))};
+}
+try{
+ paintFrame=webGLRenderer(canvas);
+ canvas.addEventListener('webglcontextlost',()=>{
+   useCPU('Se perdió el contexto WebGL. Recargá la página para volver a intentarlo.');
+   controls();draw();
+ });
+}catch(error){useCPU(error.message)}
+controls();
+document.querySelector('#minus').onclick=()=>magnify(1/1.2);
+document.querySelector('#plus').onclick=()=>magnify(1.2);
+window.onresize=draw;
+window.onchange=e=>{
+ if(e.target.id==='gaps'){
+   document.querySelector('#shoe').checked=false;
+   if(e.target.checked){yaw=.53;elevation=.58;zoom=1}
+ }else if(e.target.id!=='swept'&&e.target.id!=='edges')document.querySelector('#gaps').checked=false;
+ if(e.target.id==='shoe'){yaw=-.35;elevation=e.target.checked ? .55 : .45;zoom=1.12}
+ else document.querySelector('#shoe').checked=false;
+ draw();
+};
+draw();
+</script></html>

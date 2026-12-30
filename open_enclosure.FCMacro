@@ -7,12 +7,12 @@ if ruta:
     carpeta = os.path.dirname(ruta)
     if carpeta not in sys.path:
         sys.path.insert(0, carpeta)
-    import cerramiento_parametrico
+    import parametric_enclosure
     doc = App.openDocument(ruta)
     # FreeCAD 26 puede bloquear la restauración automática de módulos externos.
     # Reconectar explícitamente los objetos después de cargar el archivo.
     for obj in doc.Objects:
         if obj.TypeId == "Part::FeaturePython" and "Tipo" in obj.PropertiesList:
-            obj.Proxy = cerramiento_parametrico.Pieza.__new__(cerramiento_parametrico.Pieza)
+            obj.Proxy = parametric_enclosure.Pieza.__new__(parametric_enclosure.Pieza)
             obj.touch()
     doc.recompute()

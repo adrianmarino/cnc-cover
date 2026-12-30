@@ -4,7 +4,7 @@
 
 **Revisión 01 · 23/12/2026 · unidades: mm**
 
-Adjuntar el PDF `plano_cerramiento_genmitsu_A3.pdf` como referencia. La tarea es construir un **modelo CAD paramétrico en FreeCAD**, no reproducir una imagen o generar una sola malla. La geometría definida en este documento prevalece sobre ilustraciones previas. El PDF contiene dos láminas A3 vectoriales.
+Adjuntar el PDF `enclosure_drawings_A3.pdf` como referencia. La tarea es construir un **modelo CAD paramétrico en FreeCAD**, no reproducir una imagen o generar una sola malla. La geometría definida en este documento prevalece sobre ilustraciones previas. El PDF contiene dos láminas A3 vectoriales.
 
 ## 1. Objetivo y restricciones
 
@@ -168,7 +168,7 @@ Crear un grupo de referencia separado, con visibilidad conmutable y transparenci
 
 ## 8. Entrega solicitada a Codex
 
-1. Crear el archivo FreeCAD `cerramiento_genmitsu_3030.FCStd` con geometría regenerable y parámetros centrales editables.
+1. Crear el archivo FreeCAD `genmitsu_3030_enclosure.FCStd` con geometría regenerable y parámetros centrales editables.
 2. Mantener por separado los **7 sólidos de MDF** (2 costados, base, trasera, techo, frente fijo, tapa) y **1 sólido de policarbonato**. Añadir referencias de herrajes sin confundirlas con piezas de corte.
 3. Probar regeneración: variar SweptDepth de 625 a 635 (Depth debe ser 775; techo y base +10, bisel y ventana sin cambios), restaurar valores iniciales y guardar.
 4. Comprobar validez topológica de cada sólido, sólidos únicos por pieza, ausencia de intersecciones volumétricas nominales entre tableros y corte completo de abertura. Verificar caja envolvente exterior 796 × 801 × 636 mm, sin incluir manija/herrajes externos; ventana 400 × 300, PC 440 × 340 × 5.
