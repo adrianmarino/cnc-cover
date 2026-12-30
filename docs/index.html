@@ -16,7 +16,7 @@ nav{margin-left:auto;gap:22px}
 nav a{font-weight:600;font-size:14px;color:white;text-underline-offset:5px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100dvh - 68px)}
 section{position:relative;background:radial-gradient(#bed0d68a .8px,transparent 1px) 50% 50%/19px 19px}
-canvas,#dimensions{display:block;position:absolute;inset:62px 0 50px;width:100%;height:calc(100% - 112px);touch-action:none;cursor:grab}
+canvas,#dimensions{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #dimensions{pointer-events:none}canvas:active{cursor:grabbing}
 .toolbar,.status{position:absolute;justify-content:space-between;gap:8px;left:22px;right:22px}
 .toolbar{top:16px;justify-content:flex-end}.status{bottom:16px;font-size:12px;color:#486473}
@@ -42,7 +42,7 @@ p{color:#496473;font-size:13px;margin:16px 0 0}
  header{height:54px;gap:8px}header span,.hint{display:none}nav{gap:10px}nav a{font-size:12px}
  main{display:block}section{height:60dvh;min-height:360px}aside{padding:20px;border-top:1px solid #ccdbe1}
  .toolbar,.status{left:12px;right:12px}.toolbar{top:10px}.status{bottom:10px}
- canvas,#dimensions{inset:52px 0 42px;height:calc(100% - 94px)}button{font-size:12px;padding:9px}
+ canvas,#dimensions{inset:0;height:100%}button{font-size:12px;padding:9px}
  h1{font-size:21px}.layer{min-height:44px}
 }
 </style>
@@ -115,9 +115,9 @@ function camera(N,M,flags,zoom,yaw,elevation){
  }
  if(!Number.isFinite(xmin))return [k,400,375,320];
  const px=(xmin+xmax)/2,py=(ymin+ymax)/2;
- // Choose an origin on the XY plane whose projection is the visual center.
- const q=Math.abs(v)>0.01?py/v:0;
- return [k,px*c-q*s,px*s+q*c,Math.abs(v)>0.01?0:py/Math.max(u,.01)];
+ // Center in screen space while keeping the depth origin near the model.
+ const q=py*v;
+ return [k,px*c-q*s,px*s+q*c,py*u];
 }
 const measures={"opening": [[200.0, -23.0, 170.0], [600.0, -3.0, 470.0]], "pane": [[180.0, -4.0, 150.0], [620.0, 1.0, 490.0]], "closed": [[0.0, -22.0, 0.0], [800.0, 768.0, 640.0]], "case": [[0.0, 0.0, 0.0], [800.0, 768.0, 640.0]], "machine": [[122.5, 147.0, 18.0], [677.5, 680.0, 439.0]], "sweep": [[198.0, 62.5, 96.0], [602.0, 687.5, 118.0]], "bed": [[198.0, 216.0, 96.0], [602.0, 534.0, 118.0]], "shoe": [[355.45227278524754, 266.99999999999994, 118.99999999999996], [507.99999999999994, 418.0, 189.0]], "inside": [[18.0, 0.0, 18.0], [782.0, 750.0, 622.0]], "baseWidth": 417.0, "sidePoints": [[177.5, 474.0, 43.0], [622.5, 474.0, 43.0], [251.5, 603.0, 43.0], [400.0, 663.0, 43.0]]};
 // Extremos de las piezas reales de la Ultra, sin los accesorios del armario.
