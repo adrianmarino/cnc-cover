@@ -2,7 +2,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part, sys, os, math
 from FreeCAD import Vector
 root=os.path.dirname(os.path.abspath(__file__))
 if root not in sys.path: sys.path.insert(0,root)
-import cerramiento_parametrico as cp
+import parametric_enclosure as cp
 
 doc=App.newDocument('CerramientoGenmitsu')
 p=doc.addObject('Spreadsheet::Sheet','Parametros'); p.Label='Parámetros (revisión 04)'
@@ -98,7 +98,7 @@ check("Apertura 110 y extensión",doc.Tapa.Shape.BoundBox.ZMax>1070 and doc.Comp
 p.set("B47","0"); doc.recompute()
 check("Retorno a cierre",doc.Tapa.Shape.BoundBox.ZMax<620)
 Gui.activeDocument().activeView().viewAxonometric(); Gui.activeDocument().activeView().fitAll()
-doc.recompute(); doc.saveAs(os.path.join(root,'cerramiento_genmitsu_3030.FCStd'))
-open(os.path.join(root,'comprobaciones.txt'),'w').write('\n'.join(log)+'\n')
+doc.recompute(); doc.saveAs(os.path.join(root,'genmitsu_3030_enclosure.FCStd'))
+open(os.path.join(root,'geometry_checks.txt'),'w').write('\n'.join(log)+'\n')
 print('\n'.join(log))
 if os.environ.get('CNC_COVER_BATCH') == '1': os._exit(0)

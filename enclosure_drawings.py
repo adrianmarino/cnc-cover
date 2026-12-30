@@ -1,4 +1,4 @@
-"""Ejecutar con python planos.py (FreeCAD y ReportLab). Coordenadas de papel en mm."""
+"""Ejecutar con python enclosure_drawings.py (FreeCAD y ReportLab). Coordenadas de papel en mm."""
 import sys
 from pathlib import Path
 from math import atan2, degrees, hypot
@@ -10,9 +10,9 @@ root = Path(__file__).resolve().parent
 sys.path.append('/usr/lib/freecad/lib')
 import FreeCAD as App
 import Part
-import cerramiento_parametrico as cp
+import parametric_enclosure as cp
 
-doc = App.openDocument(str(root/'cerramiento_genmitsu_3030.FCStd'))
+doc = App.openDocument(str(root/'genmitsu_3030_enclosure.FCStd'))
 for obj in doc.Objects:
     if obj.TypeId == 'Part::FeaturePython':
         obj.Proxy = cp.Pieza.__new__(cp.Pieza)
@@ -71,7 +71,7 @@ for v in opening:
 handle_pts=[(v.X+t,v.Y+t,v.Z+t) for v in doc.Manija.Shape.Vertexes]
 outline = [(0,0),(D,0),(D,H),(run,H),(0,front)]
 ink,blue,shade,glass = '#142D40','#006C76','#E1EAEE','#BEE5E4'
-pdf = Canvas(str(root/'planos_cerramiento_A3.pdf'),pagesize=(420*mm,297*mm))
+pdf = Canvas(str(root/'enclosure_drawings_A3.pdf'),pagesize=(420*mm,297*mm))
 pdf.setTitle('Cerramiento Genmitsu 3030 | Planos técnicos R04')
 
 def fmt(v):
