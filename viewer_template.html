@@ -100,12 +100,24 @@ function visible(name,flags){
    if(!flags.work&&name==='ZonaMaxima'||!flags.swept&&name==='BarridoMesa')return false;
    return true;
 }
-function camera(N,M,flags,zoom){
+function camera(N,M,flags,zoom,yaw,elevation){
  if(flags.gaps)return [zoom*Math.min(N/1640,M/1580),400,375,320];
  if(flags.shoe)return [zoom*Math.min(N/285,M/245),432.5,342.5,154];
  const open=flags.openDoor&&!flags.solo;
  const k=zoom*(flags.dims ? .82 : 1)*Math.min(N/(open?2250:1360),M/(open?2100:1420));
- return [k,open?260:400,open?-45:375,flags.solo&&!flags.dust?220:350];
+ const active=Object.entries(scenes[+flags.openDoor]).filter(([name])=>visible(name,flags));
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(elevation),v=Math.sin(elevation);
+ for(const [,item] of active) for(const [x,y,z] of item[1]){
+   const px=x*c+y*s,py=z*u+(y*c-x*s)*v;
+   xmin=Math.min(xmin,px);xmax=Math.max(xmax,px);
+   ymin=Math.min(ymin,py);ymax=Math.max(ymax,py);
+ }
+ if(!Number.isFinite(xmin))return [k,400,375,320];
+ const px=(xmin+xmax)/2,py=(ymin+ymax)/2;
+ // Choose an origin on the XY plane whose projection is the visual center.
+ const q=Math.abs(v)>0.01?py/v:0;
+ return [k,px*c-q*s,px*s+q*c,Math.abs(v)>0.01?0:py/Math.max(u,.01)];
 }
 const measures=/*MEASURES*/;
 // Extremos de las piezas reales de la Ultra, sin los accesorios del armario.
@@ -192,7 +204,7 @@ function tableDimensions(project){
 }
 
 function dimensionOverlay(W,H,flags,yaw,elevation,zoom){
- const [k,x0,y0,z0]=camera(W,H,flags,zoom);
+ const [k,x0,y0,z0]=camera(W,H,flags,zoom,yaw,elevation);
  const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(elevation),v=Math.sin(elevation);
  const project=([x,y,z])=>[W/2+k*((x-x0)*c+(y-y0)*s),
    H/2-k*((z-z0)*u+((y-y0)*c-(x-x0)*s)*v)];
@@ -261,7 +273,7 @@ function dimensionOverlay(W,H,flags,yaw,elevation,zoom){
 function render(scene,N,M,yaw,angle,zoom,flags){
  const pixels=new Uint8ClampedArray(N*M*4),depth=new Float32Array(N*M).fill(-1e7);
  const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(angle),v=Math.sin(angle);
- const [k,x0,y0,z0]=camera(N,M,flags,zoom);
+ const [k,x0,y0,z0]=camera(N,M,flags,zoom,yaw,angle);
  const project=([x,y,z])=>{
    x-=x0;y-=y0;z-=z0;const q=y*c-x*s;
    return [N/2+k*(x*c+y*s),M/2-k*(z*u+q*v),z*v-q*u]
@@ -368,7 +380,7 @@ function webGLRenderer(canvas){
  statusText(software?'WebGL 2 · software':'WebGL 2',device,software);
  return (N,M,flags)=>{
    const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(elevation),v=Math.sin(elevation);
-   const [k,x0,y0,z0]=camera(N,M,flags,zoom);
+   const [k,x0,y0,z0]=camera(N,M,flags,zoom,yaw,elevation);
    gl.viewport(0,0,N,M);
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.uniform4f(rotation,c,s,u,v);
